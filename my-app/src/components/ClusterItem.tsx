@@ -8,7 +8,7 @@ import {
   Pressable,
 } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import Animated, { useAnimatedStyle, runOnJS } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, runOnJS, useSharedValue } from 'react-native-reanimated';
 import ColorPickerWheel from 'react-native-color-picker-wheel';
 import { ClusterData, ConnectionData } from './clusterTypes';
 import { Button } from 'react-native-paper';
@@ -42,9 +42,22 @@ export default function ClusterItem({
   const { id, label, color, size, xOffset, yOffset, expanded } = cluster;
   const fontSize = Math.max(size * 0.15, 8);
 
+  const scale = useSharedValue(1);
+  const savedScale = useSharedValue(1);
+
+
   const animatedStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: xOffset.value }, { translateY: yOffset.value }],
   }));
+
+  const pinchGesture = Gesture.Pinch()
+    .onUpdate((e) => {
+      scale.value = savedScale.value * e.scale;
+      console.log("helloooo");
+    })
+    .onEnd(() => {
+      savedScale.value = scale.value;
+    });
 
   const panGesture = Gesture.Pan().onChange(event => {
     xOffset.value += event.changeX;

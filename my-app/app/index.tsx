@@ -1,13 +1,15 @@
 import React from 'react';
 import { View, StyleSheet, Text } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import Toolbar from "@/src/components/Toolbar";
+// import Toolbar from "@/src/components/Toolbar";
+import Toolbar from "../src/components/Toolbar";
+
 
 export default function Index() {
   return (
     <GestureHandlerRootView style={styles.wrapper}>
       <View style={styles.container}>
-        <Toolbar />
+        <Toolbar connections={[]} />
       </View>
     </GestureHandlerRootView>
   );
