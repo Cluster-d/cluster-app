@@ -1,0 +1,75 @@
+import React, { useEffect } from 'react';
+import { Pressable, StyleSheet, Text } from 'react-native';
+import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
+
+import { colors, fonts, radius } from '../theme';
+
+export interface ToastMessage {
+  id: number;
+  text: string;
+  actionLabel?: string;
+  onAction?: () => void;
+}
+
+interface Props {
+  toast: ToastMessage | null;
+  onDismiss: () => void;
+  duration?: number;
+}
+
+/** A short message with an optional action, such as "Deleted · Undo". */
+export default function Toast({ toast, onDismiss, duration = 4500 }: Props) {
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(onDismiss, duration);
+    return () => clearTimeout(t);
+  }, [toast, onDismiss, duration]);
+
+  if (!toast) return null;
+  return (
+    <Animated.View
+      key={toast.id}
+      entering={FadeInDown.springify().damping(18)}
+      exiting={FadeOutDown.duration(150)}
+      style={styles.toast}
+      accessibilityLiveRegion="polite"
+      testID="toast"
+    >
+      <Text style={styles.text} numberOfLines={2}>
+        {toast.text}
+      </Text>
+      {toast.actionLabel && toast.onAction ? (
+        <Pressable
+          onPress={() => {
+            toast.onAction?.();
+            onDismiss();
+          }}
+          accessibilityRole="button"
+          hitSlop={10}
+          testID="toast-action"
+        >
+          <Text style={styles.action}>{toast.actionLabel}</Text>
+        </Pressable>
+      ) : null}
+    </Animated.View>
+  );
+}
+
+const styles = StyleSheet.create({
+  toast: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 16,
+    backgroundColor: colors.surfaceRaised,
+    borderRadius: radius.md,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.borderStrong,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    alignSelf: 'center',
+    maxWidth: 520,
+    boxShadow: '0 10px 30px rgba(0, 0, 0, 0.45)',
+  },
+  text: { flexShrink: 1, color: colors.text, fontFamily: fonts.bodySemi, fontSize: 14 },
+  action: { color: colors.accent, fontFamily: fonts.bodyBold, fontSize: 14 },
+});

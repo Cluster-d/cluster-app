@@ -1,26 +1,33 @@
 {
   "expo": {
-    "name": "my-app",
-    "slug": "my-app",
-    "version": "1.0.0",
-    "orientation": "portrait",
+    "name": "Cluster·d",
+    "slug": "clusterd",
+    "version": "2.0.0",
+    "orientation": "default",
     "icon": "./assets/images/icon.png",
-    "scheme": "myapp",
-    "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
+    "scheme": "clusterd",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#070b1a",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.josephmcgarry.clusterd"
     },
     "android": {
+      "package": "com.josephmcgarry.clusterd",
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
-        "backgroundColor": "#ffffff"
-      }
+        "backgroundColor": "#070b1a"
+      },
+      "edgeToEdgeEnabled": true
     },
     "web": {
       "bundler": "metro",
-      "output": "static",
-      "favicon": "./assets/images/favicon.png"
+      "output": "single",
+      "favicon": "./assets/images/favicon.png",
+      "name": "Cluster·d",
+      "shortName": "Cluster·d",
+      "themeColor": "#070b1a",
+      "backgroundColor": "#070b1a"
     },
     "plugins": [
       "expo-router",
@@ -28,12 +35,13 @@
         "expo-splash-screen",
         {
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 200,
+          "imageWidth": 180,
           "resizeMode": "contain",
-          "backgroundColor": "#ffffff"
+          "backgroundColor": "#070b1a"
         }
       ],
-      "expo-font"
+      "expo-font",
+      "expo-status-bar"
     ],
     "experiments": {
       "typedRoutes": true
