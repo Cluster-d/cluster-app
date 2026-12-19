@@ -9,13 +9,12 @@ import {
   type PanGestureConfig,
 } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
-import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { haptics } from '../lib/haptics';
-import { darken, lighten, readableTextColor, withAlpha } from '../model/color';
+import { readableTextColor } from '../model/color';
 import type { ClusterNode } from '../model/types';
-import { colors, fonts } from '../theme';
+import { colors, fonts, hardShadow } from '../theme';
 import { motion } from '../theme/motion';
 import type { CameraValues, PositionPair } from './canvasTypes';
 
@@ -153,28 +152,19 @@ function NodeOrb({
     opacity: appear.value,
   }));
 
-  const veilStyle = useAnimatedStyle(() => ({ opacity: dim.value * 0.62 }));
+  const veilStyle = useAnimatedStyle(() => ({ opacity: dim.value * 0.7 }));
 
   const ringStyle = useAnimatedStyle(() => ({
     opacity: ring.value,
     transform: [{ scale: 0.92 + ring.value * 0.08 }],
   }));
 
-  const palette = useMemo(
-    () => ({
-      hi: lighten(node.color, 0.55),
-      mid: node.color,
-      lo: darken(node.color, 0.42),
-      rim: lighten(node.color, 0.3),
-      glow: withAlpha(node.color, depth === 0 ? 0.6 : 0.42),
-      text: readableTextColor(node.color),
-    }),
-    [node.color, depth],
-  );
+  const textColor = useMemo(() => readableTextColor(node.color), [node.color]);
 
   const size = radius * 2;
   const fontSize = labelFontSize(node.label, radius, depth);
-  const gradId = `g_${id}`;
+  const outline = depth === 0 ? 3 : 2.5;
+  const shadow = depth === 0 ? 5 : depth === 1 ? 4 : 3;
 
   return (
     <GestureDetector gesture={gesture}>
@@ -193,35 +183,25 @@ function NodeOrb({
             width: size,
             height: size,
             borderRadius: radius,
-            boxShadow: `0 0 ${Math.round(radius * 0.7)}px ${palette.glow}`,
+            backgroundColor: node.color,
+            borderWidth: outline,
+            borderColor: colors.ink,
+            boxShadow: hardShadow(shadow),
           },
           style,
         ]}
       >
-        <Svg width={size} height={size} style={StyleSheet.absoluteFill}>
-          <Defs>
-            <RadialGradient id={gradId} cx="38%" cy="32%" rx="70%" ry="70%" fx="34%" fy="28%">
-              <Stop offset="0" stopColor={palette.hi} />
-              <Stop offset="0.45" stopColor={palette.mid} />
-              <Stop offset="1" stopColor={palette.lo} />
-            </RadialGradient>
-          </Defs>
-          <Circle cx={radius} cy={radius} r={radius - 0.5} fill={`url(#${gradId})`} />
-          <Circle
-            cx={radius}
-            cy={radius}
-            r={radius - 1}
-            fill="none"
-            stroke={palette.rim}
-            strokeOpacity={0.55}
-            strokeWidth={1}
-          />
-        </Svg>
         <Animated.View
           pointerEvents="none"
           style={[
             styles.ring,
-            { width: size + 14, height: size + 14, borderRadius: radius + 7, left: -7, top: -7 },
+            {
+              width: size + 16,
+              height: size + 16,
+              borderRadius: radius + 8,
+              left: -8 - outline,
+              top: -8 - outline,
+            },
             ringStyle,
           ]}
         />
@@ -230,7 +210,7 @@ function NodeOrb({
           style={[
             styles.label,
             {
-              color: palette.text,
+              color: textColor,
               fontSize,
               lineHeight: fontSize * 1.12,
               maxWidth: size * 0.8,
@@ -240,9 +220,22 @@ function NodeOrb({
         >
           {node.label}
         </Text>
-        <Animated.View pointerEvents="none" style={[styles.veil, { borderRadius: radius }, veilStyle]} />
+        <Animated.View
+          pointerEvents="none"
+          style={[
+            styles.veil,
+            {
+              borderRadius: radius,
+              left: -outline - 1,
+              top: -outline - 1,
+              right: -outline - 1,
+              bottom: -outline - 1,
+            },
+            veilStyle,
+          ]}
+        />
         {hiddenCount > 0 && (
-          <View style={[styles.badge, { borderColor: palette.mid }]}>
+          <View style={styles.badge}>
             <Text style={styles.badgeText}>+{hiddenCount}</Text>
           </View>
         )}
@@ -261,11 +254,11 @@ const styles = StyleSheet.create({
   },
   ring: {
     position: 'absolute',
-    borderWidth: 2,
-    borderColor: colors.text,
-    borderStyle: 'solid',
+    borderWidth: 2.5,
+    borderColor: colors.ink,
+    borderStyle: 'dashed',
   },
-  veil: { ...StyleSheet.absoluteFill, backgroundColor: colors.bg },
+  veil: { position: 'absolute', backgroundColor: colors.bg },
   label: {
     textAlign: 'center',
     letterSpacing: -0.2,
@@ -278,13 +271,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
     height: 22,
     borderRadius: 11,
-    backgroundColor: colors.surfaceSolid,
-    borderWidth: 1.5,
+    backgroundColor: colors.ink,
+    borderWidth: 2,
+    borderColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
   badgeText: {
-    color: colors.text,
+    color: colors.surface,
     fontFamily: fonts.bodyBold,
     fontSize: 11,
   },

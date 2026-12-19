@@ -190,7 +190,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
   note: { minHeight: 80, fontSize: 15, textAlignVertical: 'top', paddingRight: 16 },
-  addNote: { color: colors.accent, fontFamily: fonts.bodySemi, fontSize: 14 },
+  addNote: { color: colors.link, fontFamily: fonts.bodySemi, fontSize: 14 },
   section: {
     color: colors.textDim,
     fontFamily: fonts.bodyBold,

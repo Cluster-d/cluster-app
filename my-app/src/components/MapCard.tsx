@@ -5,7 +5,7 @@ import { haptics } from '../lib/haptics';
 import { plural, timeAgo } from '../lib/time';
 import { roots } from '../model/graph';
 import type { ClusterMap } from '../model/types';
-import { colors, fonts, radius } from '../theme';
+import { colors, fonts, hardShadow, radius } from '../theme';
 import IconButton from './IconButton';
 import MiniMap from './MiniMap';
 
@@ -68,16 +68,19 @@ const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
+    borderWidth: 2,
+    borderColor: colors.ink,
     overflow: 'hidden',
+    boxShadow: hardShadow(4),
   },
-  pressed: { transform: [{ scale: 0.98 }], opacity: 0.9 },
+  pressed: { transform: [{ translateX: 2 }, { translateY: 2 }], boxShadow: hardShadow(2) },
   preview: {
     height: 120,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(3, 5, 13, 0.55)',
+    backgroundColor: colors.bgDeep,
+    borderBottomWidth: 2,
+    borderBottomColor: colors.ink,
   },
   emptyPreview: { color: colors.textMuted, fontFamily: fonts.body, fontSize: 13 },
   footer: {

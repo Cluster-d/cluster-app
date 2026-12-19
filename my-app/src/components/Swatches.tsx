@@ -62,5 +62,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   ringOn: { borderColor: colors.text },
-  dot: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
+  dot: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 2,
+    borderColor: colors.ink,
+  },
 });

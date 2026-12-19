@@ -9,10 +9,10 @@ import Logo from '../src/components/Logo';
 import MapCard from '../src/components/MapCard';
 import PromptSheet from '../src/components/PromptSheet';
 import Sheet from '../src/components/Sheet';
-import StarField from '../src/components/StarField';
+import PaperGrid from '../src/components/PaperGrid';
 import { haptics } from '../src/lib/haptics';
 import { useMaps } from '../src/store/useMaps';
-import { colors, fonts } from '../src/theme';
+import { colors, fonts, hardShadow, palette } from '../src/theme';
 
 const MAX_WIDTH = 960;
 
@@ -62,7 +62,7 @@ export default function Home() {
 
   return (
     <View style={styles.screen}>
-      <StarField width={width} height={height} density={0.6} />
+      <PaperGrid width={width} height={height} />
       <ScrollView
         contentContainerStyle={[
           styles.content,
@@ -202,8 +202,8 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   content: { alignSelf: 'center', paddingHorizontal: 20 },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  wordmark: { color: colors.text, fontFamily: fonts.displayHeavy, fontSize: 40, letterSpacing: -1.2 },
-  dot: { color: colors.accent },
+  wordmark: { color: colors.text, fontFamily: fonts.displayHeavy, fontSize: 42, letterSpacing: -1.4 },
+  dot: { color: palette[0].hex },
   tagline: { color: colors.textDim, fontFamily: fonts.body, fontSize: 16, marginTop: 6 },
   sectionRow: { flexDirection: 'row', alignItems: 'baseline', gap: 8, marginTop: 36, marginBottom: 14 },
   section: {
@@ -227,6 +227,6 @@ const styles = StyleSheet.create({
   emptyTitle: { color: colors.text, fontFamily: fonts.display, fontSize: 20 },
   emptyText: { color: colors.textDim, fontFamily: fonts.body, fontSize: 15, textAlign: 'center' },
   fabWrap: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
-  fab: { height: 54, paddingHorizontal: 26 },
+  fab: { height: 54, paddingHorizontal: 26, boxShadow: hardShadow(4) },
   options: { flexDirection: 'row', gap: 10, marginTop: 18, flexWrap: 'wrap' },
 });

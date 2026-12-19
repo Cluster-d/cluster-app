@@ -3,6 +3,9 @@ import Svg, { Circle, Line } from 'react-native-svg';
 
 import { boundsOf, depthOf, nodeRadius, visibleNodes } from '../model/graph';
 import type { ClusterMap } from '../model/types';
+import { colors } from '../theme';
+
+const INK = colors.ink;
 
 interface Props {
   map: ClusterMap;
@@ -46,19 +49,10 @@ function MiniMap({ map, width, height }: Props) {
   return (
     <Svg width={width} height={height}>
       {shapes?.lines.map((l) => (
-        <Line
-          key={l.id}
-          x1={l.a.x}
-          y1={l.a.y}
-          x2={l.b.x}
-          y2={l.b.y}
-          stroke={l.color}
-          strokeOpacity={0.5}
-          strokeWidth={1}
-        />
+        <Line key={l.id} x1={l.a.x} y1={l.a.y} x2={l.b.x} y2={l.b.y} stroke={INK} strokeWidth={1.5} />
       ))}
       {shapes?.dots.map((d) => (
-        <Circle key={d.id} cx={d.x} cy={d.y} r={d.r} fill={d.color} />
+        <Circle key={d.id} cx={d.x} cy={d.y} r={d.r} fill={d.color} stroke={INK} strokeWidth={1.5} />
       ))}
     </Svg>
   );

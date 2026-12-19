@@ -3,7 +3,7 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, type StyleProp, type ViewStyle } from 'react-native';
 
 import { haptics } from '../lib/haptics';
-import { colors, fonts, radius } from '../theme';
+import { colors, fonts, hardShadow, radius } from '../theme';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -74,19 +74,22 @@ const styles = StyleSheet.create({
   withLabel: { paddingHorizontal: 16 },
   surface: {
     backgroundColor: colors.surface,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
+    borderWidth: 2,
+    borderColor: colors.ink,
+    boxShadow: hardShadow(2),
   },
   primary: {
     backgroundColor: colors.accent,
-    boxShadow: `0 6px 24px rgba(138, 180, 255, 0.45)`,
+    borderWidth: 2,
+    borderColor: colors.ink,
+    boxShadow: hardShadow(3),
   },
   dangerBg: {
-    backgroundColor: 'rgba(255, 107, 129, 0.12)',
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(255, 107, 129, 0.4)',
+    backgroundColor: colors.surface,
+    borderWidth: 2,
+    borderColor: colors.danger,
   },
-  pressed: { opacity: 0.7, transform: [{ scale: 0.96 }] },
+  pressed: { opacity: 0.85, transform: [{ translateX: 1 }, { translateY: 1 }] },
   disabled: { opacity: 0.35 },
   label: { fontFamily: fonts.bodyBold, fontSize: 15 },
 });

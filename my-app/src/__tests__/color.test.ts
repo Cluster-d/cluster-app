@@ -37,7 +37,7 @@ describe('color helpers', () => {
   });
 
   it('makes child colours lighter than the parent, but never white', () => {
-    const parent = '#7c8cff';
+    const parent = '#1f56e0';
     const child = childColor(parent, 0);
     const grandchild = childColor(child, 1);
     const lum = (h: string) => hexToRgb(h).r + hexToRgb(h).g + hexToRgb(h).b;

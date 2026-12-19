@@ -18,7 +18,7 @@ import type { ClusterMap } from '../model/types';
 import type { CameraValues } from './canvasTypes';
 import LinkLayer, { type LinkSpec } from './LinkLayer';
 import NodeOrb, { WORLD_OFFSET } from './NodeOrb';
-import StarField from './StarField';
+import PaperGrid from './PaperGrid';
 
 export interface CanvasHandle {
   fit: (animated?: boolean) => void;
@@ -252,7 +252,7 @@ export default function Canvas({
 
   return (
     <View ref={containerRef} style={styles.fill} onLayout={onLayout} testID="canvas">
-      <StarField width={size.width} height={size.height} />
+      <PaperGrid width={size.width} height={size.height} ox={ox} oy={oy} />
       <GestureDetector gesture={background}>
         <View style={styles.fill}>
           <LinkLayer links={links} camera={camera} width={size.width} height={size.height} />

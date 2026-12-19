@@ -20,7 +20,7 @@ const wrap = async (ui: React.ReactElement) =>
 
 function smallMap(): ClusterMap {
   let m = createMap('Small', 0, 'm');
-  m = addRoot(m, { label: 'Root', color: '#7c8cff' }, { x: 0, y: 0 }, 'r').map;
+  m = addRoot(m, { label: 'Root', color: '#1f56e0' }, { x: 0, y: 0 }, 'r').map;
   m = addChild(m, 'r', { label: 'Child', note: 'A note' }, 'c').map;
   m = addChild(m, 'c', { label: 'Grandchild' }, 'g').map;
   return m;
@@ -43,9 +43,9 @@ describe('NodeSheet', () => {
     expect(onSubmit).not.toHaveBeenCalled();
 
     await fireEvent.changeText(screen.getByTestId('node-label-input'), '  Picnic  ');
-    await fireEvent.press(screen.getByTestId('swatch-#ff8fb1'));
+    await fireEvent.press(screen.getByTestId('swatch-#ff6b5e'));
     await fireEvent.press(screen.getByTestId('node-save'));
-    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ label: '  Picnic  ', color: '#ff8fb1' }));
+    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ label: '  Picnic  ', color: '#ff6b5e' }));
   });
 
   it('defaults a new child to "match branch" (no colour)', async () => {
@@ -78,11 +78,11 @@ describe('NodeSheet', () => {
     expect(screen.getByDisplayValue('Child')).toBeTruthy();
     expect(screen.getByDisplayValue('A note')).toBeTruthy();
     expect(screen.queryByTestId('apply-branch-switch')).toBeNull();
-    await fireEvent.press(screen.getByTestId('swatch-#5ee0c1'));
+    await fireEvent.press(screen.getByTestId('swatch-#1e9e4a'));
     await fireEvent(screen.getByTestId('apply-branch-switch'), 'valueChange', true);
     await fireEvent.press(screen.getByTestId('node-save'));
     expect(onSubmit).toHaveBeenCalledWith(
-      expect.objectContaining({ label: 'Child', color: '#5ee0c1', applyToBranch: true }),
+      expect.objectContaining({ label: 'Child', color: '#1e9e4a', applyToBranch: true }),
     );
     await fireEvent.press(screen.getByTestId('node-delete'));
     expect(onDelete).toHaveBeenCalledWith('c');

@@ -34,7 +34,7 @@ describe('maps store', () => {
       id = useMaps.getState().createMap('M');
     });
     const { apply, undo, redo } = useMaps.getState();
-    act(() => apply(id, (m) => addRoot(m, { label: 'Root', color: '#7c8cff' }, { x: 0, y: 0 }, 'r').map));
+    act(() => apply(id, (m) => addRoot(m, { label: 'Root', color: '#1f56e0' }, { x: 0, y: 0 }, 'r').map));
     act(() => apply(id, (m) => addChild(m, 'r', { label: 'Kid' }, 'k').map));
     expect(Object.keys(useMaps.getState().maps[id].nodes)).toHaveLength(2);
 
@@ -80,7 +80,7 @@ describe('maps store', () => {
       id = useMaps.getState().createMap('Saved');
     });
     act(() =>
-      useMaps.getState().apply(id, (m) => addRoot(m, { label: 'R', color: '#7c8cff' }, { x: 0, y: 0 }).map),
+      useMaps.getState().apply(id, (m) => addRoot(m, { label: 'R', color: '#1f56e0' }, { x: 0, y: 0 }).map),
     );
     // zustand persist writes asynchronously
     await act(async () => {

@@ -77,7 +77,7 @@ export function contrastRatio(a: string, b: string): number {
 }
 
 /** Pick dark or light text, whichever reads better on `background`. */
-export function readableTextColor(background: string, dark = '#0b1020', light = '#ffffff'): string {
+export function readableTextColor(background: string, dark = '#141414', light = '#ffffff'): string {
   return contrastRatio(background, dark) >= contrastRatio(background, light) ? dark : light;
 }
 

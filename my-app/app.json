@@ -1,13 +1,13 @@
 {
   "expo": {
-    "name": "Cluster·d",
+    "name": "Cluster\u00b7d",
     "slug": "clusterd",
     "version": "2.0.0",
     "orientation": "default",
     "icon": "./assets/images/icon.png",
     "scheme": "clusterd",
-    "userInterfaceStyle": "dark",
-    "backgroundColor": "#070b1a",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#f6f2e9",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.josephmcgarry.clusterd"
@@ -16,7 +16,7 @@
       "package": "com.josephmcgarry.clusterd",
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
-        "backgroundColor": "#070b1a"
+        "backgroundColor": "#f6f2e9"
       },
       "edgeToEdgeEnabled": true
     },
@@ -24,10 +24,10 @@
       "bundler": "metro",
       "output": "single",
       "favicon": "./assets/images/favicon.png",
-      "name": "Cluster·d",
-      "shortName": "Cluster·d",
-      "themeColor": "#070b1a",
-      "backgroundColor": "#070b1a"
+      "name": "Cluster\u00b7d",
+      "shortName": "Cluster\u00b7d",
+      "themeColor": "#f6f2e9",
+      "backgroundColor": "#f6f2e9"
     },
     "plugins": [
       "expo-router",
@@ -37,7 +37,7 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 180,
           "resizeMode": "contain",
-          "backgroundColor": "#070b1a"
+          "backgroundColor": "#f6f2e9"
         }
       ],
       "expo-font",

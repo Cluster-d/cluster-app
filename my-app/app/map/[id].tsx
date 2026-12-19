@@ -11,7 +11,7 @@ import NodeSheet, { type NodeSheetMode, type NodeSheetValues } from '../../src/c
 import Outline from '../../src/components/Outline';
 import PromptSheet from '../../src/components/PromptSheet';
 import Sheet from '../../src/components/Sheet';
-import StarField from '../../src/components/StarField';
+import PaperGrid from '../../src/components/PaperGrid';
 import Toast, { type ToastMessage } from '../../src/components/Toast';
 import { haptics } from '../../src/lib/haptics';
 import { plural } from '../../src/lib/time';
@@ -32,7 +32,7 @@ import {
   updateNode,
 } from '../../src/model/graph';
 import { useCanRedo, useCanUndo, useMaps } from '../../src/store/useMaps';
-import { colors, fonts, nextClusterColor, radius } from '../../src/theme';
+import { colors, fonts, hardShadow, nextClusterColor, radius } from '../../src/theme';
 
 type ViewMode = 'map' | 'outline';
 
@@ -242,7 +242,7 @@ export default function MapScreen() {
         />
       ) : (
         <>
-          <StarField width={1200} height={1600} density={0.4} />
+          <PaperGrid width={0} height={0} />
           <Outline
             map={map}
             topInset={topBarHeight + 12}
@@ -486,14 +486,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     backgroundColor: colors.surface,
     borderRadius: radius.pill,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
+    borderWidth: 2,
+    borderColor: colors.ink,
     padding: 3,
+    boxShadow: hardShadow(3),
   },
   switchItem: { paddingHorizontal: 18, paddingVertical: 7, borderRadius: radius.pill },
-  switchItemOn: { backgroundColor: colors.surfaceRaised },
+  switchItemOn: { backgroundColor: colors.ink },
   switchText: { color: colors.textDim, fontFamily: fonts.bodyBold, fontSize: 13 },
-  switchTextOn: { color: colors.text },
+  switchTextOn: { color: colors.surface },
   zoom: { position: 'absolute', right: 14, gap: 8 },
   emptyWrap: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', padding: 40 },
   emptyTitle: { color: colors.text, fontFamily: fonts.displayHeavy, fontSize: 30, letterSpacing: -0.8 },
@@ -509,7 +510,7 @@ const styles = StyleSheet.create({
   bottom: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 14, gap: 10 },
   fabRow: { alignItems: 'center', gap: 10 },
   hint: { color: colors.textMuted, fontFamily: fonts.bodySemi, fontSize: 12 },
-  fab: { height: 54, paddingHorizontal: 26 },
+  fab: { height: 54, paddingHorizontal: 26, boxShadow: hardShadow(4) },
   moreList: { marginTop: 12, gap: 4 },
   moreRow: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 6 },
   moreIcon: {
@@ -519,6 +520,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.surfaceRaised,
+    borderWidth: 2,
+    borderColor: colors.ink,
   },
   moreTexts: { flex: 1 },
   moreLabel: { color: colors.text, fontFamily: fonts.bodyBold, fontSize: 16 },

@@ -1,40 +1,43 @@
 /**
- * "Night sky" design tokens. The canvas is the dark between stars; nodes are
- * the stars, lit in the blue-white of the Pleiades' reflection nebula and a
- * few warmer star colours.
+ * "Primary" design tokens, after the Bauhaus and De Stijl painters: warm white
+ * paper, black ink outlines, and flat planes of red, yellow and blue.
  */
 export const colors = {
-  bg: '#070b1a',
-  bgDeep: '#03050d',
-  bgGlow: '#121a44',
-  surface: 'rgba(22, 28, 60, 0.82)',
-  surfaceSolid: '#141a38',
-  surfaceRaised: '#1c2350',
-  border: 'rgba(170, 190, 255, 0.16)',
-  borderStrong: 'rgba(170, 190, 255, 0.32)',
-  text: '#eef1ff',
-  textDim: '#a3abd1',
-  textMuted: '#6b739a',
-  accent: '#8ab4ff',
-  accentInk: '#06102a',
-  danger: '#ff6b81',
-  dangerInk: '#2a0610',
-  link: 'rgba(200, 214, 255, 0.55)',
-  grid: 'rgba(170, 190, 255, 0.09)',
+  bg: '#f6f2e9',
+  bgDeep: '#ece6d8',
+  surface: '#ffffff',
+  surfaceSolid: '#ffffff',
+  surfaceRaised: '#efe9dc',
+  border: 'rgba(20, 20, 20, 0.14)',
+  borderStrong: '#141414',
+  ink: '#141414',
+  text: '#141414',
+  textDim: '#4a463f',
+  textMuted: '#857f73',
+  accent: '#ffc800',
+  accentInk: '#141414',
+  /** Text links and small actions on white, where yellow would not read. */
+  link: '#1f56e0',
+  danger: '#d92d26',
+  grid: 'rgba(20, 20, 20, 0.16)',
 } as const;
 
-/** Node colours to choose from: a range of star and nebula hues. */
+/** A hard, offset shadow in ink, like a print block. */
+export const hardShadow = (offset = 4) => `${offset}px ${offset}px 0 ${colors.ink}`;
+
+/** Node colours: shades of the three primaries, plus green and ink. */
 export const palette = [
-  { name: 'Pleiades blue', hex: '#8ab4ff' },
-  { name: 'Periwinkle', hex: '#7c8cff' },
-  { name: 'Nebula violet', hex: '#c3a6ff' },
-  { name: 'Rose', hex: '#ff8fb1' },
-  { name: 'Coral', hex: '#ff9d6b' },
-  { name: 'Amber', hex: '#ffc46b' },
-  { name: 'Chartreuse', hex: '#dff07a' },
-  { name: 'Aurora', hex: '#5ee0c1' },
-  { name: 'Cyan', hex: '#6fd3ff' },
-  { name: 'Starlight', hex: '#eef1ff' },
+  { name: 'Signal red', hex: '#d92d26' },
+  { name: 'Primary yellow', hex: '#ffc800' },
+  { name: 'Primary blue', hex: '#1f56e0' },
+  { name: 'Coral red', hex: '#ff6b5e' },
+  { name: 'Lemon', hex: '#ffe45c' },
+  { name: 'Sky blue', hex: '#5b9bff' },
+  { name: 'Brick red', hex: '#a8231e' },
+  { name: 'Mustard', hex: '#e8a200' },
+  { name: 'Navy', hex: '#12307f' },
+  { name: 'Green', hex: '#1e9e4a' },
+  { name: 'Ink', hex: '#141414' },
 ] as const;
 
 export const DEFAULT_NODE_COLOR = palette[0].hex;
@@ -45,12 +48,12 @@ export function nextClusterColor(usedCount: number): string {
 }
 
 export const fonts = {
-  display: 'BricolageGrotesque_700Bold',
-  displayHeavy: 'BricolageGrotesque_800ExtraBold',
+  display: 'Outfit_700Bold',
+  displayHeavy: 'Outfit_800ExtraBold',
   body: 'Manrope_500Medium',
   bodySemi: 'Manrope_600SemiBold',
   bodyBold: 'Manrope_700Bold',
 } as const;
 
-export const radius = { sm: 10, md: 16, lg: 24, pill: 999 } as const;
+export const radius = { sm: 10, md: 14, lg: 20, pill: 999 } as const;
 export const space = (n: number) => n * 4;

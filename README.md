@@ -3,9 +3,10 @@
 Put an idea in the middle. Let the rest orbit.
 
 Cluster·d is a mind-mapping app for phones, tablets and the web. Each map is a
-night sky: a cluster starts with one bright idea, and everything related branches
-off it as smaller, glowing nodes. Drag them around, fold branches away, and flip
-to an outline when you want the same ideas as a plain list.
+sheet of paper: a cluster starts with one big idea, and everything related
+branches off it as smaller circles in bold red, yellow and blue. Drag them around,
+fold branches away, and flip to an outline when you want the same ideas as a
+plain list.
 
 | Your maps | A map | Selected | Add an idea |
 | --- | --- | --- | --- |
@@ -25,6 +26,8 @@ _Screenshots are from the web build in headless Chromium._
 - **Clusters:** press **New cluster**, or double-tap empty sky, to plant a new centre.
 - **Ideas:** tap a node, then **Add idea**. New ideas fan out away from the centre,
   in a lighter shade of their branch's colour.
+- **Room to breathe:** nodes never overlap. There is always at least 24 points of
+  clear space between them; drop one onto another and its neighbours slide aside.
 - **Move:** drag a node and its whole branch comes with it. Pan the sky with one finger,
   pinch to zoom, or use the zoom buttons. **Fit** frames everything.
 - **Fold:** double-tap a node (or use the dock) to hide its branch. A badge shows how many
@@ -64,6 +67,9 @@ npx expo export --platform web --output-dir dist
 
 ## Design
 
-The look is a night sky. The canvas is the dark between stars, and nodes are lit in
-the blue-white of the Pleiades' reflection nebula plus a handful of warmer star
-colours. Type is Bricolage Grotesque for titles and Manrope for everything else.
+The look follows the Bauhaus and De Stijl painters, above all Piet Mondrian's
+*Composition with Red, Blue and Yellow* (1930): warm white paper, black ink
+outlines, and flat planes of primary colour. The palette is shades of red, yellow
+and blue, plus green and ink. Buttons and cards carry a hard, offset ink shadow
+like a print block. Type is Outfit for titles and Manrope for everything else.
+Animations ease smoothly and never bounce.

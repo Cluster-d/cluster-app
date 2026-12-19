@@ -3,6 +3,8 @@ import type { ClusterMap, ClusterNode, OutlineRow } from './types';
 
 export const MAX_LABEL_LENGTH = 40;
 export const MAX_NOTE_LENGTH = 500;
+/** Clear space kept between the edges of any two visible nodes, in canvas points. */
+export const NODE_GAP = 24;
 
 let counter = 0;
 /** Short unique id. Good enough for local data; no crypto needed. */
@@ -252,7 +254,8 @@ export function addRoot(
     collapsed: false,
     note: cleanNote(input.note),
   };
-  return { map: touch(map, { ...map.nodes, [id]: node }), id };
+  const next = touch(map, { ...map.nodes, [id]: node });
+  return { map: separateNodes(next, Object.keys(map.nodes)), id };
 }
 
 /**
@@ -282,7 +285,16 @@ export function addChild(
   };
   const nodes = { ...map.nodes, [id]: node };
   if (parent.collapsed) nodes[parentId] = { ...parent, collapsed: false };
-  return { map: touch(map, nodes), id };
+  const next = touch(map, nodes);
+  // Everything already on screen stays put; only the new node (and anything a
+  // folded parent just revealed) moves to find clear space.
+  return {
+    map: separateNodes(
+      next,
+      visibleNodes(map).map((n) => n.id),
+    ),
+    id,
+  };
 }
 
 export function updateNode(
@@ -332,7 +344,14 @@ export function removeSubtree(map: ClusterMap, id: string): ClusterMap {
 export function toggleCollapsed(map: ClusterMap, id: string): ClusterMap {
   const node = map.nodes[id];
   if (!node || !childrenOf(map, id).length) return map;
-  return touch(map, { ...map.nodes, [id]: { ...node, collapsed: !node.collapsed } });
+  const next = touch(map, { ...map.nodes, [id]: { ...node, collapsed: !node.collapsed } });
+  // Unfolding reveals nodes that may have been covered since: nudge only them.
+  return node.collapsed
+    ? separateNodes(
+        next,
+        visibleNodes(map).map((n) => n.id),
+      )
+    : next;
 }
 
 export function setAllCollapsed(map: ClusterMap, collapsed: boolean): ClusterMap {
@@ -348,11 +367,18 @@ export function setAllCollapsed(map: ClusterMap, collapsed: boolean): ClusterMap
     changed = changed || want !== n.collapsed;
     nodes[n.id] = want === n.collapsed ? n : { ...n, collapsed: want };
   }
-  return changed ? touch(map, nodes) : map;
+  if (!changed) return map;
+  const next = touch(map, nodes);
+  return collapsed
+    ? next
+    : separateNodes(
+        next,
+        visibleNodes(map).map((n) => n.id),
+      );
 }
 
-/** Commit new positions (for example after a drag). Unknown ids are ignored. */
-export function moveNodes(map: ClusterMap, positions: Record<string, { x: number; y: number }>): ClusterMap {
+/** Set positions without any checks. Unknown ids are ignored. */
+function applyPositions(map: ClusterMap, positions: Record<string, { x: number; y: number }>): ClusterMap {
   let changed = false;
   const nodes = { ...map.nodes };
   for (const [id, p] of Object.entries(positions)) {
@@ -365,6 +391,111 @@ export function moveNodes(map: ClusterMap, positions: Record<string, { x: number
     changed = true;
   }
   return changed ? touch(map, nodes) : map;
+}
+
+/**
+ * Commit new positions (for example after a drag). The moved nodes stay where
+ * they were dropped and any other node they now crowd is pushed clear.
+ */
+export function moveNodes(
+  map: ClusterMap,
+  positions: Record<string, { x: number; y: number }>,
+  pinned: string[] = Object.keys(positions),
+): ClusterMap {
+  const next = applyPositions(map, positions);
+  return next === map ? map : separateNodes(next, pinned);
+}
+
+/** True when two visible nodes are closer than `gap` at their edges. Exported for tests. */
+export function findCrowded(map: ClusterMap, gap = NODE_GAP): [string, string][] {
+  const nodes = visibleNodes(map);
+  const out: [string, string][] = [];
+  for (let i = 0; i < nodes.length; i++) {
+    for (let j = i + 1; j < nodes.length; j++) {
+      const a = nodes[i];
+      const b = nodes[j];
+      const need = nodeRadius(depthOf(map, a.id)) + nodeRadius(depthOf(map, b.id)) + gap;
+      if (Math.hypot(a.x - b.x, a.y - b.y) < need - 0.5) out.push([a.id, b.id]);
+    }
+  }
+  return out;
+}
+
+/**
+ * Push visible nodes apart until every pair has at least `gap` of clear space
+ * between their edges. Nodes listed in `pinned` never move; when both nodes of
+ * a crowded pair can move, they share the distance. A moved node takes its
+ * folded (hidden) branch with it.
+ */
+export function separateNodes(map: ClusterMap, pinned: Iterable<string> = [], gap = NODE_GAP): ClusterMap {
+  const fixed = new Set(pinned);
+  const items = visibleNodes(map).map((n) => ({
+    id: n.id,
+    x: n.x,
+    y: n.y,
+    r: nodeRadius(depthOf(map, n.id)),
+    fixed: fixed.has(n.id),
+  }));
+  let movedAny = false;
+  for (let pass = 0; pass < 120; pass++) {
+    let moved = false;
+    for (let i = 0; i < items.length; i++) {
+      for (let j = i + 1; j < items.length; j++) {
+        const a = items[i];
+        const b = items[j];
+        if (a.fixed && b.fixed) continue;
+        const need = a.r + b.r + gap;
+        let dx = b.x - a.x;
+        let dy = b.y - a.y;
+        let d = Math.hypot(dx, dy);
+        if (d >= need) continue;
+        if (d < 1e-6) {
+          // Exactly on top of each other: pick a steady direction.
+          const angle = (i * 7 + j * 13) * 0.61803;
+          dx = Math.cos(angle);
+          dy = Math.sin(angle);
+          d = 1;
+        } else {
+          dx /= d;
+          dy /= d;
+        }
+        // One extra point so rounding to whole points never eats the gap.
+        const push = need - Math.min(d, need) + 1;
+        if (a.fixed) {
+          b.x += dx * push;
+          b.y += dy * push;
+        } else if (b.fixed) {
+          a.x -= dx * push;
+          a.y -= dy * push;
+        } else {
+          a.x -= (dx * push) / 2;
+          a.y -= (dy * push) / 2;
+          b.x += (dx * push) / 2;
+          b.y += (dy * push) / 2;
+        }
+        moved = true;
+      }
+    }
+    if (!moved) break;
+    movedAny = true;
+  }
+  if (!movedAny) return map;
+  const positions: Record<string, { x: number; y: number }> = {};
+  for (const it of items) {
+    const n = map.nodes[it.id];
+    const dx = Math.round(it.x) - n.x;
+    const dy = Math.round(it.y) - n.y;
+    if (!dx && !dy) continue;
+    positions[it.id] = { x: it.x, y: it.y };
+    // Hidden descendants travel with a moved node so its branch stays intact.
+    if (n.collapsed) {
+      for (const hid of descendantIds(map, it.id)) {
+        const h = map.nodes[hid];
+        positions[hid] = { x: h.x + dx, y: h.y + dy };
+      }
+    }
+  }
+  return applyPositions(map, positions);
 }
 
 /**
@@ -399,7 +530,10 @@ export function tidyLayout(map: ClusterMap): ClusterMap {
     countLeaves(root.id);
     place(root.id, root.x, root.y, -Math.PI / 2, -Math.PI / 2 + TAU, 0);
   }
-  return moveNodes(map, positions);
+  return separateNodes(
+    applyPositions(map, positions),
+    roots(map).map((r) => r.id),
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -448,7 +582,7 @@ export function outlineToText(map: ClusterMap): string {
 /** A small sample map so the first launch is not an empty void. */
 export function sampleMap(now = Date.now()): ClusterMap {
   let map = createMap('Weekend plans', now, 'm_sample');
-  const root = addRoot(map, { label: 'Weekend', color: '#7c8cff' }, { x: 0, y: 0 }, 'n_root');
+  const root = addRoot(map, { label: 'Weekend', color: '#1f56e0' }, { x: 0, y: 0 }, 'n_root');
   map = root.map;
   const add = (parent: string, label: string, id: string) => {
     const r = addChild(map, parent, { label }, id);
@@ -462,8 +596,8 @@ export function sampleMap(now = Date.now()): ClusterMap {
   add('n_sun', 'Brunch', 'n_brunch');
   add('n_err', 'Groceries', 'n_groc');
   add('n_err', 'Dry cleaning', 'n_dry');
-  map = recolorBranch(map, 'n_sun', '#ff8fb1');
-  map = recolorBranch(map, 'n_err', '#5ee0c1');
-  map = recolorBranch(map, 'n_sat', '#ffc46b');
+  map = recolorBranch(map, 'n_sun', '#d92d26');
+  map = recolorBranch(map, 'n_err', '#1e9e4a');
+  map = recolorBranch(map, 'n_sat', '#ffc800');
   return { ...tidyLayout(map), createdAt: now, updatedAt: now };
 }

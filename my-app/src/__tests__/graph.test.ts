@@ -7,12 +7,14 @@ import {
   createMap,
   depthOf,
   descendantIds,
+  findCrowded,
   freeAngle,
   hiddenCount,
   isVisible,
   makeId,
   MAX_LABEL_LENGTH,
   moveNodes,
+  NODE_GAP,
   nodeRadius,
   outlineToText,
   placeChild,
@@ -21,6 +23,7 @@ import {
   renameMap,
   roots,
   sampleMap,
+  separateNodes,
   setAllCollapsed,
   tidyLayout,
   toggleCollapsed,
@@ -34,7 +37,7 @@ import type { ClusterMap } from '../model/types';
  *        └─ b                 */
 function tree(): ClusterMap {
   let m = createMap('Test', 1000, 'm1');
-  m = addRoot(m, { label: 'Root', color: '#7c8cff' }, { x: 0, y: 0 }, 'root').map;
+  m = addRoot(m, { label: 'Root', color: '#1f56e0' }, { x: 0, y: 0 }, 'root').map;
   m = addChild(m, 'root', { label: 'A' }, 'a').map;
   m = addChild(m, 'root', { label: 'B' }, 'b').map;
   m = addChild(m, 'a', { label: 'A1' }, 'a1').map;
@@ -117,7 +120,7 @@ describe('structure', () => {
 describe('placement', () => {
   it('spreads a centre’s children around it without stacking them', () => {
     let m = createMap('x', 0, 'm');
-    m = addRoot(m, { label: 'R', color: '#7c8cff' }, { x: 0, y: 0 }, 'r').map;
+    m = addRoot(m, { label: 'R', color: '#1f56e0' }, { x: 0, y: 0 }, 'r').map;
     for (let i = 0; i < 6; i++) m = addChild(m, 'r', { label: `c${i}` }, `c${i}`).map;
     const kids = childrenOf(m, 'r');
     for (let i = 0; i < kids.length; i++) {
@@ -146,7 +149,7 @@ describe('placement', () => {
 
   it('keeps new clusters clear of existing ones', () => {
     let m = tree();
-    m = addRoot(m, { label: 'Second', color: '#ff8fb1' }, { x: 0, y: 0 }, 'second').map;
+    m = addRoot(m, { label: 'Second', color: '#d92d26' }, { x: 0, y: 0 }, 'second').map;
     const s = m.nodes.second;
     expect(Math.hypot(s.x, s.y)).toBeGreaterThan(nodeRadius(0) * 2);
   });
@@ -213,8 +216,8 @@ describe('editing', () => {
   });
 
   it('recolours a whole branch in matching shades', () => {
-    const m = recolorBranch(tree(), 'a', '#ff9d6b');
-    expect(m.nodes.a.color).toBe('#ff9d6b');
+    const m = recolorBranch(tree(), 'a', '#ffc800');
+    expect(m.nodes.a.color).toBe('#ffc800');
     expect(m.nodes.a1.color).not.toBe(tree().nodes.a1.color);
     expect(m.nodes.b.color).toBe(tree().nodes.b.color);
   });
@@ -285,5 +288,70 @@ describe('sample map', () => {
     for (const n of Object.values(m.nodes)) {
       if (n.parentId) expect(m.nodes[n.parentId]).toBeDefined();
     }
+  });
+});
+
+describe('spacing (nodes never overlap)', () => {
+  const gapBetween = (m: ClusterMap, a: string, b: string) =>
+    Math.hypot(m.nodes[a].x - m.nodes[b].x, m.nodes[a].y - m.nodes[b].y) -
+    nodeRadius(depthOf(m, a)) -
+    nodeRadius(depthOf(m, b));
+
+  it('keeps at least 24 points between every pair after adding many ideas', () => {
+    let m = createMap('Busy', 0, 'm');
+    m = addRoot(m, { label: 'Hub', color: '#1f56e0' }, { x: 0, y: 0 }, 'hub').map;
+    for (let i = 0; i < 12; i++) m = addChild(m, 'hub', { label: `k${i}` }, `k${i}`).map;
+    for (let i = 0; i < 12; i++) m = addChild(m, `k${i % 3}`, { label: `g${i}` }, `g${i}`).map;
+    expect(NODE_GAP).toBe(24);
+    expect(findCrowded(m)).toEqual([]);
+  });
+
+  it('pushes neighbours clear when a node is dropped on top of them, leaving the dropped node in place', () => {
+    const m = tree();
+    const target = m.nodes.b;
+    const moved = moveNodes(m, { a1x: { x: target.x, y: target.y } });
+    expect(moved.nodes.a1x).toMatchObject({ x: target.x, y: target.y });
+    expect(moved.nodes.b.x !== target.x || moved.nodes.b.y !== target.y).toBe(true);
+    expect(findCrowded(moved)).toEqual([]);
+    expect(gapBetween(moved, 'a1x', 'b')).toBeGreaterThanOrEqual(NODE_GAP - 0.5);
+  });
+
+  it('separates two nodes stacked exactly on top of each other', () => {
+    let m = createMap('x', 0, 'm');
+    m = addRoot(m, { label: 'One', color: '#d92d26' }, { x: 0, y: 0 }, 'one').map;
+    m = addRoot(m, { label: 'Two', color: '#ffc800' }, { x: 500, y: 0 }, 'two').map;
+    const stacked = moveNodes(m, { two: { x: 0, y: 0 } }, []);
+    expect(findCrowded(stacked)).toEqual([]);
+  });
+
+  it('moves a folded branch together when its parent is pushed', () => {
+    let m = toggleCollapsed(tree(), 'a');
+    const before = { ax: m.nodes.a.x, ay: m.nodes.a.y, cx: m.nodes.a1.x, cy: m.nodes.a1.y };
+    m = moveNodes(m, { b: { x: before.ax, y: before.ay } });
+    const dx = m.nodes.a.x - before.ax;
+    const dy = m.nodes.a.y - before.ay;
+    expect(dx || dy).toBeTruthy();
+    expect(m.nodes.a1.x - before.cx).toBe(dx);
+    expect(m.nodes.a1.y - before.cy).toBe(dy);
+  });
+
+  it('makes room for a branch when it is unfolded', () => {
+    let m = toggleCollapsed(tree(), 'a');
+    // While folded, park another node where the hidden child sits.
+    const hidden = m.nodes.a1;
+    m = moveNodes(m, { b: { x: hidden.x, y: hidden.y } });
+    m = toggleCollapsed(m, 'a');
+    expect(m.nodes.b).toMatchObject({ x: hidden.x, y: hidden.y });
+    expect(findCrowded(m)).toEqual([]);
+  });
+
+  it('leaves well-spaced maps untouched', () => {
+    const m = tree();
+    expect(separateNodes(m)).toBe(m);
+  });
+
+  it('tidies without crowding, and the sample map starts clean', () => {
+    expect(findCrowded(tidyLayout(tree()))).toEqual([]);
+    expect(findCrowded(sampleMap(1))).toEqual([]);
   });
 });
