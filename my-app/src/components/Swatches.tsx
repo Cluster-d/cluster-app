@@ -13,7 +13,7 @@ interface Props {
   inheritColor?: string;
 }
 
-/** A row of star colours. Replaces the old colour wheel: quicker and always readable. */
+/** A row of primary colours. Replaces the old colour wheel: quicker and always readable. */
 export default function Swatches({ value, onChange, inheritColor }: Props) {
   const options: { key: string; hex: string; label: string; inherit?: boolean }[] = [
     ...(inheritColor ? [{ key: 'inherit', hex: inheritColor, label: 'Match branch', inherit: true }] : []),
