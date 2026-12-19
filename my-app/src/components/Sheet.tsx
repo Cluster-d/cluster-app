@@ -4,6 +4,7 @@ import Animated, { FadeIn, SlideInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colors, fonts, radius } from '../theme';
+import { EASE_OUT, motion } from '../theme/motion';
 
 interface Props {
   visible: boolean;
@@ -30,7 +31,7 @@ export default function Sheet({ visible, title, subtitle, onClose, children, tes
         </Animated.View>
         <Animated.View
           testID={testID}
-          entering={SlideInDown.springify().damping(20).stiffness(200)}
+          entering={SlideInDown.duration(motion.base.duration).easing(EASE_OUT)}
           style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) + 8 }]}
           accessibilityViewIsModal
         >

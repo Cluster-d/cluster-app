@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text } from 'react-native';
 import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
 
 import { colors, fonts, radius } from '../theme';
+import { EASE_OUT, motion } from '../theme/motion';
 
 export interface ToastMessage {
   id: number;
@@ -29,7 +30,7 @@ export default function Toast({ toast, onDismiss, duration = 4500 }: Props) {
   return (
     <Animated.View
       key={toast.id}
-      entering={FadeInDown.springify().damping(18)}
+      entering={FadeInDown.duration(motion.base.duration).easing(EASE_OUT)}
       exiting={FadeOutDown.duration(150)}
       style={styles.toast}
       accessibilityLiveRegion="polite"

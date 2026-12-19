@@ -8,7 +8,7 @@ import {
   GestureDetector,
   type PanGestureConfig,
 } from 'react-native-gesture-handler';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 import { scheduleOnRN } from 'react-native-worklets';
 
@@ -16,6 +16,7 @@ import { haptics } from '../lib/haptics';
 import { darken, lighten, readableTextColor, withAlpha } from '../model/color';
 import type { ClusterNode } from '../model/types';
 import { colors, fonts } from '../theme';
+import { motion } from '../theme/motion';
 import type { CameraValues, PositionPair } from './canvasTypes';
 
 type AnyGesture = NonNullable<PanGestureConfig['block']>;
@@ -74,13 +75,13 @@ function NodeOrb({
   const dim = useSharedValue(dimmed ? 1 : 0);
 
   useEffect(() => {
-    appear.set(withSpring(1, { damping: 13, stiffness: 180 }));
+    appear.set(withTiming(1, motion.base));
   }, [appear]);
   useEffect(() => {
-    ring.set(withTiming(selected ? 1 : 0, { duration: 180 }));
+    ring.set(withTiming(selected ? 1 : 0, motion.quick));
   }, [selected, ring]);
   useEffect(() => {
-    dim.set(withTiming(dimmed ? 1 : 0, { duration: 220 }));
+    dim.set(withTiming(dimmed ? 1 : 0, motion.base));
   }, [dimmed, dim]);
 
   const id = node.id;
@@ -90,7 +91,7 @@ function NodeOrb({
     maxPointers: 1,
     block: canvasGesture,
     onActivate: () => {
-      lift.set(withSpring(1.1, { damping: 14 }));
+      lift.set(withTiming(1.06, motion.quick));
       scheduleOnRN(haptics.light);
       scheduleOnRN(onSelect, id);
     },
@@ -104,7 +105,7 @@ function NodeOrb({
       }
     },
     onDeactivate: () => {
-      lift.set(withSpring(1, { damping: 14 }));
+      lift.set(withTiming(1, motion.quick));
       const xs: number[] = [];
       const ys: number[] = [];
       for (let i = 0; i < movers.length; i++) {
@@ -147,8 +148,9 @@ function NodeOrb({
     transform: [
       { translateX: position.x.value },
       { translateY: position.y.value },
-      { scale: appear.value * lift.value * (1 + ring.value * 0.05) },
+      { scale: (0.9 + appear.value * 0.1) * lift.value * (1 + ring.value * 0.05) },
     ],
+    opacity: appear.value,
   }));
 
   const veilStyle = useAnimatedStyle(() => ({ opacity: dim.value * 0.62 }));

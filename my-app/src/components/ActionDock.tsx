@@ -4,6 +4,7 @@ import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
 
 import type { ClusterNode } from '../model/types';
 import { colors, fonts, radius } from '../theme';
+import { EASE_OUT, motion } from '../theme/motion';
 import IconButton from './IconButton';
 
 interface Props {
@@ -28,7 +29,7 @@ export default function ActionDock({
 }: Props) {
   return (
     <Animated.View
-      entering={FadeInDown.springify().damping(18)}
+      entering={FadeInDown.duration(motion.base.duration).easing(EASE_OUT)}
       exiting={FadeOutDown.duration(150)}
       style={styles.dock}
       testID="action-dock"

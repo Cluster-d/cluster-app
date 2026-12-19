@@ -1,16 +1,15 @@
 import { useEffect, useState } from 'react';
-import { makeMutable, withSpring } from 'react-native-reanimated';
+import { makeMutable, withTiming } from 'react-native-reanimated';
 
 import type { PositionPair } from '../components/canvasTypes';
 import type { ClusterNode } from '../model/types';
+import { motion } from '../theme/motion';
 
 interface Entry extends PositionPair {
   /** The stored position this entry last matched, to spot outside changes. */
   syncedX: number;
   syncedY: number;
 }
-
-const SPRING = { damping: 18, stiffness: 160, mass: 0.8 };
 
 /** Holds one pair of shared values per node id for the life of a canvas. */
 export class PositionRegistry {
@@ -34,8 +33,8 @@ export class PositionRegistry {
       const e = this.entries.get(n.id);
       if (!e) continue;
       if (e.syncedX !== n.x || e.syncedY !== n.y) {
-        e.x.set(withSpring(n.x, SPRING));
-        e.y.set(withSpring(n.y, SPRING));
+        e.x.set(withTiming(n.x, motion.glide));
+        e.y.set(withTiming(n.y, motion.glide));
         e.syncedX = n.x;
         e.syncedY = n.y;
       }
