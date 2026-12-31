@@ -12,9 +12,8 @@ import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-na
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { haptics } from '../lib/haptics';
-import { readableTextColor } from '../model/color';
 import type { ClusterNode } from '../model/types';
-import { colors, fonts, LINE } from '../theme';
+import { nodeLook, useStyles, useTheme, type Theme } from '../theme';
 import { motion } from '../theme/motion';
 import type { CameraValues, PositionPair } from './canvasTypes';
 
@@ -159,11 +158,14 @@ function NodeOrb({
     transform: [{ scale: 0.92 + ring.value * 0.08 }],
   }));
 
-  const textColor = useMemo(() => readableTextColor(node.color), [node.color]);
+  const t = useTheme();
+  const styles = useStyles(makeStyles);
+  const look = useMemo(() => nodeLook(t, node.color, depth), [t, node.color, depth]);
 
   const size = radius * 2;
   const fontSize = labelFontSize(node.label, radius, depth);
-  const outline = depth === 0 ? LINE + 2 : depth === 1 ? LINE + 1 : LINE;
+  const outline = look.borderWidth;
+  const corner = look.corner(radius);
 
   return (
     <GestureDetector gesture={gesture}>
@@ -181,9 +183,12 @@ function NodeOrb({
             top: WORLD_OFFSET - radius,
             width: size,
             height: size,
-            backgroundColor: node.color,
+            backgroundColor: look.fill,
             borderWidth: outline,
-            borderColor: colors.ink,
+            borderColor: look.borderColor,
+            borderStyle: look.borderStyle,
+            borderRadius: corner,
+            boxShadow: look.shadow,
           },
           style,
         ]}
@@ -197,6 +202,7 @@ function NodeOrb({
               height: size + 16,
               left: -8 - outline,
               top: -8 - outline,
+              borderRadius: look.corner(radius + 8),
             },
             ringStyle,
           ]}
@@ -206,11 +212,16 @@ function NodeOrb({
           style={[
             styles.label,
             {
-              color: textColor,
-              fontSize,
+              color: look.label,
               lineHeight: fontSize * 1.12,
               maxWidth: size * 0.8,
-              fontFamily: depth === 0 ? fonts.displayHeavy : fonts.bodyBold,
+              fontFamily:
+                t.node.labelFont === 'display'
+                  ? t.fonts.displayHeavy
+                  : depth === 0
+                    ? t.fonts.displayHeavy
+                    : t.fonts.bodyBold,
+              fontSize: t.node.labelFont === 'display' ? fontSize * 1.25 : fontSize,
             },
           ]}
         >
@@ -225,6 +236,7 @@ function NodeOrb({
               top: -outline - 1,
               right: -outline - 1,
               bottom: -outline - 1,
+              borderRadius: look.corner(radius + 1),
             },
             veilStyle,
           ]}
@@ -241,38 +253,41 @@ function NodeOrb({
 
 export default memo(NodeOrb);
 
-const styles = StyleSheet.create({
-  orb: {
-    position: 'absolute',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  ring: {
-    position: 'absolute',
-    borderWidth: LINE,
-    borderColor: colors.ink,
-  },
-  veil: { position: 'absolute', backgroundColor: colors.bg },
-  label: {
-    textAlign: 'center',
-    letterSpacing: -0.2,
-  },
-  badge: {
-    position: 'absolute',
-    right: -6,
-    bottom: -4,
-    minWidth: 28,
-    paddingHorizontal: 6,
-    height: 22,
-    backgroundColor: colors.ink,
-    borderWidth: 2,
-    borderColor: colors.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  badgeText: {
-    color: colors.surface,
-    fontFamily: fonts.bodyBold,
-    fontSize: 11,
-  },
-});
+const makeStyles = (t: Theme) =>
+  StyleSheet.create({
+    orb: {
+      position: 'absolute',
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    ring: {
+      position: 'absolute',
+      borderWidth: Math.max(2, t.chrome.line),
+      borderColor: t.node.ring,
+      borderStyle: t.node.ringStyle,
+    },
+    veil: { position: 'absolute', backgroundColor: t.colors.bg },
+    label: {
+      textAlign: 'center',
+      letterSpacing: -0.2,
+    },
+    badge: {
+      position: 'absolute',
+      right: -6,
+      bottom: -4,
+      minWidth: 28,
+      paddingHorizontal: 6,
+      height: 22,
+      borderRadius: t.chrome.radius.pill ? 11 : 0,
+      backgroundColor: t.colors.ink,
+      borderWidth: 2,
+      borderColor: t.colors.bg,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    badgeText: {
+      color: t.colors.bg,
+      fontFamily: t.fonts.bodyBold,
+      fontSize: 11,
+    },
+  });

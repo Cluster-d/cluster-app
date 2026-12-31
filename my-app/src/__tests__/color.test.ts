@@ -10,7 +10,7 @@ import {
   rgbToHex,
   withAlpha,
 } from '../model/color';
-import { palette } from '../theme';
+import { THEMES } from '../theme';
 
 describe('color helpers', () => {
   it('parses and normalises hex colours', () => {
@@ -29,8 +29,8 @@ describe('color helpers', () => {
     expect(withAlpha('#ff0000', 0.5)).toBe('rgba(255, 0, 0, 0.5)');
   });
 
-  it('picks readable text for every palette colour', () => {
-    for (const { hex } of palette) {
+  it('picks readable text for every Mondrian colour', () => {
+    for (const { hex } of THEMES[0].palette) {
       const text = readableTextColor(hex);
       expect(contrastRatio(hex, text)).toBeGreaterThanOrEqual(4.5);
     }

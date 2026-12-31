@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedProps } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 
-import { colors } from '../theme';
+import { resolveColor, useTheme } from '../theme';
 import type { CameraValues, PositionPair } from './canvasTypes';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
@@ -45,29 +45,64 @@ export function elbowPath(x1: number, y1: number, x2: number, y2: number, r1 = 0
   return `M ${r(x1)} ${r(y1)} V ${r(my)} H ${r(x2)} V ${r(y2)}`;
 }
 
-function Link({ from, to, dimmed, r1 = 0, r2 = 0, camera }: Omit<LinkSpec, 'id'> & { camera: CameraValues }) {
+/** Gentle arc from parent to child, bowing to one side. Exported for tests. */
+export function arcPath(x1: number, y1: number, x2: number, y2: number, bend = 0.14): string {
+  'worklet';
+  const r = (n: number) => Math.round(n * 10) / 10;
+  const cx = (x1 + x2) / 2 - (y2 - y1) * bend;
+  const cy = (y1 + y2) / 2 + (x2 - x1) * bend;
+  return `M ${r(x1)} ${r(y1)} Q ${r(cx)} ${r(cy)} ${r(x2)} ${r(y2)}`;
+}
+
+/** A soft S-shaped stem that leaves and arrives along the longer axis. Exported for tests. */
+export function curvePath(x1: number, y1: number, x2: number, y2: number): string {
+  'worklet';
+  const r = (n: number) => Math.round(n * 10) / 10;
+  if (Math.abs(x2 - x1) >= Math.abs(y2 - y1)) {
+    const mx = (x1 + x2) / 2;
+    return `M ${r(x1)} ${r(y1)} C ${r(mx)} ${r(y1)} ${r(mx)} ${r(y2)} ${r(x2)} ${r(y2)}`;
+  }
+  const my = (y1 + y2) / 2;
+  return `M ${r(x1)} ${r(y1)} C ${r(x1)} ${r(my)} ${r(x2)} ${r(my)} ${r(x2)} ${r(y2)}`;
+}
+
+function Link({
+  from,
+  to,
+  color,
+  dimmed,
+  r1 = 0,
+  r2 = 0,
+  camera,
+}: Omit<LinkSpec, 'id'> & { camera: CameraValues }) {
+  const t = useTheme();
+  const style = t.link.style;
+  const width = t.link.width;
   const line = useAnimatedProps(() => {
     const s = camera.scale.value;
-    return {
-      d: elbowPath(
-        from.x.value * s + camera.ox.value,
-        from.y.value * s + camera.oy.value,
-        to.x.value * s + camera.ox.value,
-        to.y.value * s + camera.oy.value,
-        r1 * s,
-        r2 * s,
-      ),
-      strokeWidth: Math.max(2, 4 * s),
-    };
+    const x1 = from.x.value * s + camera.ox.value;
+    const y1 = from.y.value * s + camera.oy.value;
+    const x2 = to.x.value * s + camera.ox.value;
+    const y2 = to.y.value * s + camera.oy.value;
+    const d =
+      style === 'elbow'
+        ? elbowPath(x1, y1, x2, y2, r1 * s, r2 * s)
+        : style === 'curve'
+          ? curvePath(x1, y1, x2, y2)
+          : arcPath(x1, y1, x2, y2);
+    return { d, strokeWidth: Math.max(1, width * s) };
   });
+  const stroke = t.link.color === 'ink' ? t.colors.ink : resolveColor(color, t);
+  const square = style === 'elbow';
   return (
     <AnimatedPath
       animatedProps={line}
-      stroke={colors.ink}
-      strokeOpacity={dimmed ? 0.15 : 1}
+      stroke={stroke}
+      strokeOpacity={(dimmed ? 0.15 : 1) * t.link.opacity}
+      strokeDasharray={t.link.dash}
       fill="none"
-      strokeLinecap="square"
-      strokeLinejoin="miter"
+      strokeLinecap={square ? 'square' : 'round'}
+      strokeLinejoin={square ? 'miter' : 'round'}
     />
   );
 }
@@ -81,7 +116,7 @@ interface Props {
   height: number;
 }
 
-/** The black lines between nodes. Drawn in screen space under the nodes. */
+/** The lines between nodes, drawn in the theme's style. Drawn in screen space under the nodes. */
 function LinkLayer({ links, camera, width, height }: Props) {
   if (!width || !height) return null;
   return (

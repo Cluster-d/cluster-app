@@ -5,9 +5,10 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { createMap as newMap, renameMap as rename, sampleMap } from '../model/graph';
 import { canRedo, canUndo, createHistory, push, redo, undo, type History } from '../model/history';
 import type { ClusterMap } from '../model/types';
+import { DEFAULT_THEME_ID, getTheme, type ThemeId } from '../theme/themes';
 
 export const STORAGE_KEY = 'clusterd-maps';
-export const STORAGE_VERSION = 1;
+export const STORAGE_VERSION = 2;
 
 interface PersistedState {
   maps: Record<string, ClusterMap>;
@@ -15,6 +16,8 @@ interface PersistedState {
   order: string[];
   /** True once the sample map has been offered, so deleting it keeps it gone. */
   seeded: boolean;
+  /** The chosen look for the whole app. */
+  themeId: ThemeId;
 }
 
 interface MapsState extends PersistedState {
@@ -29,6 +32,7 @@ interface MapsState extends PersistedState {
   undo: (id: string) => void;
   redo: (id: string) => void;
   seedIfEmpty: () => void;
+  setTheme: (id: ThemeId) => void;
 }
 
 export const useMaps = create<MapsState>()(
@@ -37,6 +41,7 @@ export const useMaps = create<MapsState>()(
       maps: {},
       order: [],
       seeded: false,
+      themeId: DEFAULT_THEME_ID,
       histories: {},
       hydrated: false,
 
@@ -93,12 +98,25 @@ export const useMaps = create<MapsState>()(
         const sample = sampleMap();
         set({ maps: { [sample.id]: sample }, order: [sample.id], seeded: true });
       },
+
+      setTheme: (id) => set({ themeId: getTheme(id).id }),
     }),
     {
       name: STORAGE_KEY,
       version: STORAGE_VERSION,
       storage: createJSONStorage(() => AsyncStorage),
-      partialize: (s): PersistedState => ({ maps: s.maps, order: s.order, seeded: s.seeded }),
+      partialize: (s): PersistedState => ({
+        maps: s.maps,
+        order: s.order,
+        seeded: s.seeded,
+        themeId: s.themeId,
+      }),
+      // Version 1 had no theme: keep the maps and start on the default look.
+      migrate: (persisted, version) => {
+        const state = (persisted ?? {}) as Partial<PersistedState>;
+        if (version < 2) return { ...state, themeId: DEFAULT_THEME_ID } as PersistedState;
+        return state as PersistedState;
+      },
       onRehydrateStorage: () => () => {
         useMaps.setState({ hydrated: true });
       },

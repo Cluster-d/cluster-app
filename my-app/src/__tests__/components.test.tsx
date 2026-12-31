@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { elbowPath } from '../components/LinkLayer';
+import { arcPath, curvePath, elbowPath } from '../components/LinkLayer';
 import MapCard from '../components/MapCard';
 import NodeSheet from '../components/NodeSheet';
 import { labelFontSize } from '../components/NodeOrb';
@@ -185,5 +185,13 @@ describe('drawing helpers', () => {
     // Blocks that line up closely get one straight line, with no little step.
     expect(elbowPath(0, 0, 200, 10, 40, 30)).toBe('M 0 5 H 200');
     expect(elbowPath(0, 0, -12, 160, 40, 30)).toBe('M -6 0 V 160');
+  });
+
+  it('draws arcs and soft curves for the other themes', () => {
+    // An arc bows to one side of the straight line.
+    expect(arcPath(0, 0, 100, 0)).toBe('M 0 0 Q 50 14 100 0');
+    // A curve leaves and arrives along the longer direction.
+    expect(curvePath(0, 0, 100, 40)).toBe('M 0 0 C 50 0 50 40 100 40');
+    expect(curvePath(0, 0, 20, 100)).toBe('M 0 0 C 0 50 20 50 20 100');
   });
 });

@@ -3,7 +3,8 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, type StyleProp, type ViewStyle } from 'react-native';
 
 import { haptics } from '../lib/haptics';
-import { colors, fonts, LINE } from '../theme';
+import { readableTextColor } from '../model/color';
+import { useStyles, useTheme, type Theme } from '../theme';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -31,7 +32,14 @@ export default function IconButton({
   style,
   testID,
 }: Props) {
-  const tint = variant === 'primary' ? colors.accentInk : variant === 'danger' ? colors.surface : colors.text;
+  const t = useTheme();
+  const styles = useStyles(makeStyles);
+  const tint =
+    variant === 'primary'
+      ? t.colors.accentInk
+      : variant === 'danger'
+        ? readableTextColor(t.colors.danger, t.colors.ink, '#ffffff')
+        : t.colors.text;
   return (
     <Pressable
       testID={testID}
@@ -61,33 +69,38 @@ export default function IconButton({
   );
 }
 
-const styles = StyleSheet.create({
-  base: {
-    minWidth: 44,
-    height: 44,
-    borderRadius: 0,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexDirection: 'row',
-    gap: 8,
-  },
-  withLabel: { paddingHorizontal: 16 },
-  surface: {
-    backgroundColor: colors.surface,
-    borderWidth: LINE,
-    borderColor: colors.ink,
-  },
-  primary: {
-    backgroundColor: colors.accent,
-    borderWidth: LINE,
-    borderColor: colors.ink,
-  },
-  dangerBg: {
-    backgroundColor: colors.red,
-    borderWidth: LINE,
-    borderColor: colors.ink,
-  },
-  pressed: { opacity: 0.8 },
-  disabled: { opacity: 0.35 },
-  label: { fontFamily: fonts.bodyBold, fontSize: 15, letterSpacing: 0.2 },
-});
+const makeStyles = (t: Theme) =>
+  StyleSheet.create({
+    base: {
+      minWidth: 44,
+      height: 44,
+      borderRadius: t.chrome.radius.pill,
+      alignItems: 'center',
+      justifyContent: 'center',
+      flexDirection: 'row',
+      gap: 8,
+    },
+    withLabel: { paddingHorizontal: 16 },
+    surface: {
+      backgroundColor: t.colors.surface,
+      borderWidth: t.chrome.line,
+      borderColor: t.colors.ink,
+      borderStyle: t.chrome.borderStyle,
+      boxShadow: t.chrome.shadow(3),
+    },
+    primary: {
+      backgroundColor: t.colors.accent,
+      borderWidth: t.chrome.line,
+      borderColor: t.colors.ink,
+      boxShadow: t.chrome.shadow(3),
+    },
+    dangerBg: {
+      backgroundColor: t.colors.danger,
+      borderWidth: t.chrome.line,
+      borderColor: t.colors.ink,
+      boxShadow: t.chrome.shadow(3),
+    },
+    pressed: { opacity: 0.8 },
+    disabled: { opacity: 0.35 },
+    label: { fontFamily: t.fonts.bodyBold, fontSize: 15, letterSpacing: 0.2 },
+  });

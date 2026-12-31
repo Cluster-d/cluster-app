@@ -31,7 +31,14 @@ const state = () => useMaps.getState();
 beforeEach(() => {
   mockPush.mockClear();
   mockBack.mockClear();
-  useMaps.setState({ maps: {}, order: [], seeded: false, histories: {}, hydrated: true });
+  useMaps.setState({
+    maps: {},
+    order: [],
+    seeded: false,
+    histories: {},
+    hydrated: true,
+    themeId: 'mondrian',
+  });
 });
 
 describe('Home', () => {
@@ -61,6 +68,23 @@ describe('Home', () => {
     expect(state().order).toHaveLength(1);
     await fireEvent.press(screen.getByTestId('confirm-delete-map'));
     expect(state().order).toHaveLength(0);
+  });
+
+  it('switches the whole app to another theme from the picker', async () => {
+    await renderWith(<Home />);
+    expect(screen.getByTestId('header-mondrian')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('open-themes'));
+    expect(screen.getByTestId('theme-sheet')).toBeTruthy();
+    for (const name of ['Mondrian', 'Bauhaus Pop', 'Blueprint', 'Sorbet', 'Chalkboard']) {
+      expect(screen.getByText(name)).toBeTruthy();
+    }
+    expect(screen.getByTestId('theme-mondrian').props.accessibilityState.selected).toBe(true);
+    await fireEvent.press(screen.getByTestId('theme-chalkboard'));
+    expect(state().themeId).toBe('chalkboard');
+    expect(screen.getByTestId('theme-chalkboard').props.accessibilityState.selected).toBe(true);
+    // Themes other than Mondrian show the logo instead of the Mondrian composition.
+    expect(screen.getByTestId('header-logo')).toBeTruthy();
+    expect(screen.queryByTestId('header-mondrian')).toBeNull();
   });
 });
 
@@ -135,6 +159,19 @@ describe('Map screen', () => {
     await fireEvent.press(screen.getByText('Fold everything'));
     expect(screen.queryByTestId('node-n_sat')).toBeNull();
     expect(screen.getByTestId('node-n_root')).toBeTruthy();
+  });
+
+  it('changes the theme from the options sheet and redraws the nodes', async () => {
+    await renderWith(<MapScreen />);
+    const before = screen.getByTestId('node-n_root');
+    expect(JSON.stringify(before.props.style)).toContain('#d42a23');
+    await fireEvent.press(screen.getByTestId('more'));
+    await fireEvent.press(screen.getByTestId('more-theme'));
+    await fireEvent.press(screen.getByTestId('theme-bauhaus'));
+    expect(state().themeId).toBe('bauhaus');
+    // The stored colour stays the same; it is drawn in the Bauhaus red.
+    expect(state().maps.m_sample.nodes.n_root.color).toBe('#d42a23');
+    expect(JSON.stringify(screen.getByTestId('node-n_root').props.style)).toContain('#d92d26');
   });
 
   it('renames the map from its title', async () => {

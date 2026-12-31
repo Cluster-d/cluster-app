@@ -7,19 +7,21 @@ import { useShallow } from 'zustand/react/shallow';
 import IconButton from '../src/components/IconButton';
 import MapCard from '../src/components/MapCard';
 import PromptSheet from '../src/components/PromptSheet';
-import MondrianHeader from '../src/components/MondrianHeader';
+import AppHeader from '../src/components/MondrianHeader';
 import Sheet from '../src/components/Sheet';
+import ThemeSheet from '../src/components/ThemeSheet';
 import PaperGrid from '../src/components/PaperGrid';
 import { haptics } from '../src/lib/haptics';
 import { useMaps } from '../src/store/useMaps';
-import { colors, fonts, LINE } from '../src/theme';
+import { useStyles, type Theme } from '../src/theme';
 
 const MAX_WIDTH = 960;
 
 export default function Home() {
+  const styles = useStyles(makeStyles);
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const { maps, order, hydrated, createMap, renameMap, deleteMap, seedIfEmpty } = useMaps(
     useShallow((s) => ({
       maps: s.maps,
@@ -35,6 +37,7 @@ export default function Home() {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [renaming, setRenaming] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
+  const [themesOpen, setThemesOpen] = useState(false);
 
   useEffect(() => {
     if (hydrated) seedIfEmpty();
@@ -62,19 +65,30 @@ export default function Home() {
 
   return (
     <View style={styles.screen}>
-      <PaperGrid />
+      <PaperGrid width={width} height={height} />
       <ScrollView
         contentContainerStyle={[
           styles.content,
           { paddingTop: insets.top + 28, paddingBottom: insets.bottom + 120, width: contentWidth + 40 },
         ]}
       >
-        <MondrianHeader />
+        <AppHeader />
         <Text style={styles.tagline}>Put an idea in the middle. Let the rest orbit.</Text>
 
         <View style={styles.sectionRow}>
           <Text style={styles.section}>Your maps</Text>
           <Text style={styles.sectionCount}>{list.length || ''}</Text>
+          <View style={styles.sectionSpacer} />
+          <IconButton
+            testID="open-themes"
+            icon="color-palette-outline"
+            label="Theme"
+            showLabel
+            variant="ghost"
+            size={18}
+            onPress={() => setThemesOpen(true)}
+            style={styles.themeButton}
+          />
         </View>
 
         {hydrated && list.length === 0 ? (
@@ -138,6 +152,8 @@ export default function Home() {
         }}
       />
 
+      {themesOpen && <ThemeSheet visible onClose={() => setThemesOpen(false)} />}
+
       {target && (
         <Sheet
           visible
@@ -193,32 +209,36 @@ export default function Home() {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.bg },
-  content: { alignSelf: 'center', paddingHorizontal: 20 },
-  tagline: { color: colors.textDim, fontFamily: fonts.body, fontSize: 16, marginTop: 14 },
-  sectionRow: { flexDirection: 'row', alignItems: 'baseline', gap: 8, marginTop: 36, marginBottom: 14 },
-  section: {
-    color: colors.textDim,
-    fontFamily: fonts.bodyBold,
-    fontSize: 12,
-    letterSpacing: 1.2,
-    textTransform: 'uppercase',
-  },
-  sectionCount: { color: colors.textMuted, fontFamily: fonts.bodyBold, fontSize: 12 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap' },
-  empty: {
-    padding: 28,
-    borderRadius: 0,
-    borderWidth: LINE,
-    borderColor: colors.ink,
-    backgroundColor: colors.surface,
-    alignItems: 'center',
-    gap: 6,
-  },
-  emptyTitle: { color: colors.text, fontFamily: fonts.display, fontSize: 20 },
-  emptyText: { color: colors.textDim, fontFamily: fonts.body, fontSize: 15, textAlign: 'center' },
-  fabWrap: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
-  fab: { height: 54, paddingHorizontal: 26 },
-  options: { flexDirection: 'row', gap: 10, marginTop: 18, flexWrap: 'wrap' },
-});
+const makeStyles = (t: Theme) =>
+  StyleSheet.create({
+    screen: { flex: 1, backgroundColor: t.colors.bg },
+    content: { alignSelf: 'center', paddingHorizontal: 20 },
+    tagline: { color: t.colors.textDim, fontFamily: t.fonts.body, fontSize: 16, marginTop: 14 },
+    sectionRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 28, marginBottom: 10 },
+    sectionSpacer: { flex: 1 },
+    themeButton: { height: 36, paddingHorizontal: 10, marginRight: -10 },
+    section: {
+      color: t.colors.textDim,
+      fontFamily: t.fonts.bodyBold,
+      fontSize: 12,
+      letterSpacing: 1.2,
+      textTransform: 'uppercase',
+    },
+    sectionCount: { color: t.colors.textMuted, fontFamily: t.fonts.bodyBold, fontSize: 12 },
+    grid: { flexDirection: 'row', flexWrap: 'wrap' },
+    empty: {
+      padding: 28,
+      borderRadius: t.chrome.radius.lg,
+      borderWidth: t.chrome.line,
+      borderStyle: t.chrome.borderStyle,
+      borderColor: t.colors.ink,
+      backgroundColor: t.colors.surface,
+      alignItems: 'center',
+      gap: 6,
+    },
+    emptyTitle: { color: t.colors.text, fontFamily: t.fonts.display, fontSize: 20 },
+    emptyText: { color: t.colors.textDim, fontFamily: t.fonts.body, fontSize: 15, textAlign: 'center' },
+    fabWrap: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
+    fab: { height: 54, paddingHorizontal: 26 },
+    options: { flexDirection: 'row', gap: 10, marginTop: 18, flexWrap: 'wrap' },
+  });

@@ -6,7 +6,14 @@ import { STORAGE_KEY, useMaps } from '../store/useMaps';
 
 const reset = () =>
   act(() => {
-    useMaps.setState({ maps: {}, order: [], seeded: false, histories: {}, hydrated: true });
+    useMaps.setState({
+      maps: {},
+      order: [],
+      seeded: false,
+      histories: {},
+      hydrated: true,
+      themeId: 'mondrian',
+    });
   });
 
 describe('maps store', () => {
@@ -88,9 +95,39 @@ describe('maps store', () => {
     });
     const raw = await AsyncStorage.getItem(STORAGE_KEY);
     const saved = JSON.parse(raw!);
-    expect(saved.version).toBe(1);
+    expect(saved.version).toBe(2);
     expect(saved.state.maps[id].title).toBe('Saved');
+    expect(saved.state.themeId).toBe('mondrian');
     expect(saved.state.histories).toBeUndefined();
     expect(saved.state.hydrated).toBeUndefined();
+  });
+
+  it('remembers the chosen theme and ignores unknown ones', () => {
+    act(() => useMaps.getState().setTheme('chalkboard'));
+    expect(useMaps.getState().themeId).toBe('chalkboard');
+    act(() => useMaps.getState().setTheme('neon' as never));
+    expect(useMaps.getState().themeId).toBe('mondrian');
+  });
+
+  it('keeps maps saved before themes existed and starts them on Mondrian', async () => {
+    const old = {
+      version: 1,
+      state: {
+        maps: { m1: { id: 'm1', title: 'Old map', nodes: {}, createdAt: 1, updatedAt: 1 } },
+        order: ['m1'],
+        seeded: true,
+      },
+    };
+    // Changing state writes to storage, so do it before putting the old save in place.
+    act(() => useMaps.setState({ themeId: 'sorbet' }));
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 0));
+    });
+    await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(old));
+    await act(async () => {
+      await useMaps.persist.rehydrate();
+    });
+    expect(useMaps.getState().maps.m1.title).toBe('Old map');
+    expect(useMaps.getState().themeId).toBe('mondrian');
   });
 });

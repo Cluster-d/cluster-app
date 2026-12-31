@@ -12,6 +12,7 @@ import Outline from '../../src/components/Outline';
 import PromptSheet from '../../src/components/PromptSheet';
 import Sheet from '../../src/components/Sheet';
 import PaperGrid from '../../src/components/PaperGrid';
+import ThemeSheet from '../../src/components/ThemeSheet';
 import Toast, { type ToastMessage } from '../../src/components/Toast';
 import { haptics } from '../../src/lib/haptics';
 import { plural } from '../../src/lib/time';
@@ -32,11 +33,13 @@ import {
   updateNode,
 } from '../../src/model/graph';
 import { useCanRedo, useCanUndo, useMaps } from '../../src/store/useMaps';
-import { colors, fonts, nextClusterColor, LINE } from '../../src/theme';
+import { nextClusterColor, useStyles, useTheme, type Theme } from '../../src/theme';
 
 type ViewMode = 'map' | 'outline';
 
 export default function MapScreen() {
+  const t = useTheme();
+  const styles = useStyles(makeStyles);
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -62,6 +65,7 @@ export default function MapScreen() {
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const [renaming, setRenaming] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
+  const [themesOpen, setThemesOpen] = useState(false);
 
   // A selection that no longer exists (after delete or undo) counts as none.
   const selected =
@@ -91,9 +95,9 @@ export default function MapScreen() {
     (point?: { x: number; y: number }) => {
       if (!map) return;
       setPendingPoint(point ?? canvas.current?.viewportCenter() ?? { x: 0, y: 0 });
-      setSheet({ kind: 'root', color: nextClusterColor(roots(map).length) });
+      setSheet({ kind: 'root', color: nextClusterColor(t, roots(map).length) });
     },
-    [map],
+    [map, t],
   );
 
   const deleteNode = useCallback(
@@ -121,7 +125,7 @@ export default function MapScreen() {
           m,
           {
             label: values.label,
-            color: values.color ?? nextClusterColor(roots(m).length),
+            color: values.color ?? nextClusterColor(t, roots(m).length),
             note: values.note,
           },
           pendingPoint ?? { x: 0, y: 0 },
@@ -189,7 +193,7 @@ export default function MapScreen() {
     const doc = (globalThis as { document?: Document }).document;
     if (!doc) return;
     const onKey = (e: KeyboardEvent) => {
-      if (sheet || renaming || moreOpen) return;
+      if (sheet || renaming || moreOpen || themesOpen) return;
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
       const mod = e.metaKey || e.ctrlKey;
@@ -211,7 +215,7 @@ export default function MapScreen() {
     };
     doc.addEventListener('keydown', onKey);
     return () => doc.removeEventListener('keydown', onKey);
-  }, [id, sheet, renaming, moreOpen, activeId, undoMap, redoMap, deleteNode, openNewCluster]);
+  }, [id, sheet, renaming, moreOpen, themesOpen, activeId, undoMap, redoMap, deleteNode, openNewCluster]);
 
   if (!map) {
     return (
@@ -425,9 +429,20 @@ export default function MapScreen() {
               detail="A bulleted outline of the whole map"
               onPress={shareOutline}
             />
+            <MoreRow
+              testID="more-theme"
+              icon="color-palette-outline"
+              label="Theme"
+              detail={`${t.name}. Change the look of every map`}
+              onPress={() => {
+                setMoreOpen(false);
+                setThemesOpen(true);
+              }}
+            />
           </View>
         </Sheet>
       )}
+      {themesOpen && <ThemeSheet visible onClose={() => setThemesOpen(false)} />}
     </View>
   );
 }
@@ -437,12 +452,16 @@ function MoreRow({
   label,
   detail,
   onPress,
+  testID,
 }: {
   icon: React.ComponentProps<typeof Ionicons>['name'];
   label: string;
   detail?: string;
   onPress: () => void;
+  testID?: string;
 }) {
+  const t = useTheme();
+  const styles = useStyles(makeStyles);
   return (
     <Pressable
       onPress={() => {
@@ -450,10 +469,11 @@ function MoreRow({
         onPress();
       }}
       accessibilityRole="button"
+      testID={testID}
       style={({ pressed }) => [styles.moreRow, pressed && { opacity: 0.6 }]}
     >
       <View style={styles.moreIcon}>
-        <Ionicons name={icon} size={20} color={colors.text} />
+        <Ionicons name={icon} size={20} color={t.colors.text} />
       </View>
       <View style={styles.moreTexts}>
         <Text style={styles.moreLabel}>{label}</Text>
@@ -463,66 +483,67 @@ function MoreRow({
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.bg },
-  missing: { alignItems: 'center', justifyContent: 'center', gap: 16 },
-  missingText: { color: colors.textDim, fontFamily: fonts.bodySemi, fontSize: 16 },
-  topBar: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    top: 0,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    paddingHorizontal: 14,
-  },
-  titleWrap: { flex: 1, minWidth: 0 },
-  title: { color: colors.text, fontFamily: fonts.display, fontSize: 20, letterSpacing: -0.4 },
-  subtitle: { color: colors.textDim, fontFamily: fonts.body, fontSize: 12 },
-  topActions: { flexDirection: 'row', gap: 6 },
-  switchWrap: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
-  switch: {
-    flexDirection: 'row',
-    backgroundColor: colors.surface,
-    borderRadius: 0,
-    borderWidth: LINE,
-    borderColor: colors.ink,
-    padding: 3,
-  },
-  switchItem: { paddingHorizontal: 18, paddingVertical: 7, borderRadius: 0 },
-  switchItemOn: { backgroundColor: colors.ink },
-  switchText: { color: colors.textDim, fontFamily: fonts.bodyBold, fontSize: 13 },
-  switchTextOn: { color: colors.surface },
-  zoom: { position: 'absolute', right: 14, gap: 8 },
-  emptyWrap: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', padding: 40 },
-  emptyTitle: { color: colors.text, fontFamily: fonts.displayHeavy, fontSize: 30, letterSpacing: -0.8 },
-  emptyText: {
-    color: colors.textDim,
-    fontFamily: fonts.body,
-    fontSize: 16,
-    textAlign: 'center',
-    marginTop: 8,
-    maxWidth: 320,
-    lineHeight: 22,
-  },
-  bottom: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 14, gap: 10 },
-  fabRow: { alignItems: 'center', gap: 10 },
-  hint: { color: colors.textMuted, fontFamily: fonts.bodySemi, fontSize: 12 },
-  fab: { height: 54, paddingHorizontal: 26 },
-  moreList: { marginTop: 12, gap: 4 },
-  moreRow: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 6 },
-  moreIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: 0,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.surfaceRaised,
-    borderWidth: LINE,
-    borderColor: colors.ink,
-  },
-  moreTexts: { flex: 1 },
-  moreLabel: { color: colors.text, fontFamily: fonts.bodyBold, fontSize: 16 },
-  moreDetail: { color: colors.textDim, fontFamily: fonts.body, fontSize: 13, marginTop: 1 },
-});
+const makeStyles = (t: Theme) =>
+  StyleSheet.create({
+    screen: { flex: 1, backgroundColor: t.colors.bg },
+    missing: { alignItems: 'center', justifyContent: 'center', gap: 16 },
+    missingText: { color: t.colors.textDim, fontFamily: t.fonts.bodySemi, fontSize: 16 },
+    topBar: {
+      position: 'absolute',
+      left: 0,
+      right: 0,
+      top: 0,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 10,
+      paddingHorizontal: 14,
+    },
+    titleWrap: { flex: 1, minWidth: 0 },
+    title: { color: t.colors.text, fontFamily: t.fonts.display, fontSize: 20, letterSpacing: -0.4 },
+    subtitle: { color: t.colors.textDim, fontFamily: t.fonts.body, fontSize: 12 },
+    topActions: { flexDirection: 'row', gap: 6 },
+    switchWrap: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
+    switch: {
+      flexDirection: 'row',
+      backgroundColor: t.colors.surface,
+      borderRadius: t.chrome.radius.pill,
+      borderWidth: t.chrome.line,
+      borderColor: t.colors.ink,
+      padding: 3,
+    },
+    switchItem: { paddingHorizontal: 18, paddingVertical: 7, borderRadius: t.chrome.radius.pill },
+    switchItemOn: { backgroundColor: t.colors.ink },
+    switchText: { color: t.colors.textDim, fontFamily: t.fonts.bodyBold, fontSize: 13 },
+    switchTextOn: { color: t.colors.surface },
+    zoom: { position: 'absolute', right: 14, gap: 8 },
+    emptyWrap: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', padding: 40 },
+    emptyTitle: { color: t.colors.text, fontFamily: t.fonts.displayHeavy, fontSize: 30, letterSpacing: -0.8 },
+    emptyText: {
+      color: t.colors.textDim,
+      fontFamily: t.fonts.body,
+      fontSize: 16,
+      textAlign: 'center',
+      marginTop: 8,
+      maxWidth: 320,
+      lineHeight: 22,
+    },
+    bottom: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 14, gap: 10 },
+    fabRow: { alignItems: 'center', gap: 10 },
+    hint: { color: t.colors.textMuted, fontFamily: t.fonts.bodySemi, fontSize: 12 },
+    fab: { height: 54, paddingHorizontal: 26 },
+    moreList: { marginTop: 12, gap: 4 },
+    moreRow: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 6 },
+    moreIcon: {
+      width: 44,
+      height: 44,
+      borderRadius: t.chrome.radius.md,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: t.colors.surfaceRaised,
+      borderWidth: t.chrome.line,
+      borderColor: t.colors.ink,
+    },
+    moreTexts: { flex: 1 },
+    moreLabel: { color: t.colors.text, fontFamily: t.fonts.bodyBold, fontSize: 16 },
+    moreDetail: { color: t.colors.textDim, fontFamily: t.fonts.body, fontSize: 13, marginTop: 1 },
+  });

@@ -254,7 +254,7 @@ export default function Canvas({
 
   return (
     <View ref={containerRef} style={styles.fill} onLayout={onLayout} testID="canvas">
-      <PaperGrid />
+      <PaperGrid width={size.width} height={size.height} ox={ox} oy={oy} />
       <GestureDetector gesture={background}>
         <View style={styles.fill}>
           <LinkLayer links={links} camera={camera} width={size.width} height={size.height} />

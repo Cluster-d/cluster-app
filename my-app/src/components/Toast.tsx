@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
 import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
 
-import { colors, fonts } from '../theme';
+import { useStyles, type Theme } from '../theme';
 import { EASE_OUT, motion } from '../theme/motion';
 
 export interface ToastMessage {
@@ -20,6 +20,7 @@ interface Props {
 
 /** A short message with an optional action, such as "Deleted · Undo". */
 export default function Toast({ toast, onDismiss, duration = 4500 }: Props) {
+  const styles = useStyles(makeStyles);
   useEffect(() => {
     if (!toast) return;
     const t = setTimeout(onDismiss, duration);
@@ -56,18 +57,20 @@ export default function Toast({ toast, onDismiss, duration = 4500 }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  toast: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 16,
-    backgroundColor: colors.ink,
-    borderRadius: 0,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    alignSelf: 'center',
-    maxWidth: 520,
-  },
-  text: { flexShrink: 1, color: colors.surface, fontFamily: fonts.bodySemi, fontSize: 14 },
-  action: { color: colors.accent, fontFamily: fonts.bodyBold, fontSize: 14 },
-});
+const makeStyles = (t: Theme) =>
+  StyleSheet.create({
+    toast: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 16,
+      backgroundColor: t.colors.toast,
+      borderRadius: t.chrome.radius.pill,
+      boxShadow: t.chrome.shadow(4),
+      paddingHorizontal: 16,
+      paddingVertical: 12,
+      alignSelf: 'center',
+      maxWidth: 520,
+    },
+    text: { flexShrink: 1, color: t.colors.toastText, fontFamily: t.fonts.bodySemi, fontSize: 14 },
+    action: { color: t.colors.toastAction, fontFamily: t.fonts.bodyBold, fontSize: 14 },
+  });

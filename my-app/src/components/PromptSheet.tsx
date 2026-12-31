@@ -4,7 +4,7 @@ import { StyleSheet, TextInput, View } from 'react-native';
 import { useAutoFocus } from '../hooks/useAutoFocus';
 
 import { cleanLabel, MAX_LABEL_LENGTH } from '../model/graph';
-import { colors, fonts } from '../theme';
+import { useStyles, useTheme, type Theme } from '../theme';
 import IconButton from './IconButton';
 import Sheet from './Sheet';
 
@@ -28,6 +28,8 @@ export default function PromptSheet({
   onSubmit,
   onClose,
 }: Props) {
+  const t = useTheme();
+  const styles = useStyles(makeStyles);
   const [text, setText] = useState(initial);
   const inputRef = useAutoFocus(visible);
   const valid = cleanLabel(text).length > 0;
@@ -43,7 +45,7 @@ export default function PromptSheet({
           value={text}
           onChangeText={setText}
           placeholder={placeholder}
-          placeholderTextColor={colors.textMuted}
+          placeholderTextColor={t.colors.textMuted}
           maxLength={MAX_LABEL_LENGTH}
           returnKeyType="done"
           onSubmitEditing={submit}
@@ -68,18 +70,19 @@ export default function PromptSheet({
   );
 }
 
-const styles = StyleSheet.create({
-  body: { marginTop: 16, gap: 16 },
-  input: {
-    backgroundColor: colors.bg,
-    borderRadius: 0,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.borderStrong,
-    color: colors.text,
-    fontFamily: fonts.bodySemi,
-    fontSize: 17,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-  },
-  actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8 },
-});
+const makeStyles = (t: Theme) =>
+  StyleSheet.create({
+    body: { marginTop: 16, gap: 16 },
+    input: {
+      backgroundColor: t.colors.bg,
+      borderRadius: t.chrome.radius.md,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: t.colors.ink,
+      color: t.colors.text,
+      fontFamily: t.fonts.bodySemi,
+      fontSize: 17,
+      paddingHorizontal: 16,
+      paddingVertical: 14,
+    },
+    actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8 },
+  });

@@ -2,11 +2,11 @@
 
 Put an idea in the middle. Let the rest orbit.
 
-Cluster·d is a mind-mapping app for phones, tablets and the web, styled like a
-Piet Mondrian painting. A cluster starts with one big idea, and everything related
-branches off it as smaller blocks of red, yellow, blue and white, joined by thick
-black lines that run only across and down. Drag them around, fold branches away,
-and flip to an outline when you want the same ideas as a plain list.
+Cluster·d is a mind-mapping app for phones, tablets and the web. A cluster starts
+with one big idea, and everything related branches off it as smaller ideas. Drag
+them around, fold branches away, and flip to an outline when you want the same
+ideas as a plain list. Pick from five themes; the default is styled like a Piet
+Mondrian painting.
 
 | Your maps | A map | Selected | Add an idea |
 | --- | --- | --- | --- |
@@ -15,6 +15,10 @@ and flip to an outline when you want the same ideas as a plain list.
 | Folded branch | Outline | Map options | Tidied up |
 | --- | --- | --- | --- |
 | ![](docs/screenshots/folded.jpg) | ![](docs/screenshots/outline.jpg) | ![](docs/screenshots/options.jpg) | ![](docs/screenshots/tidied.jpg) |
+
+**Five themes:** Mondrian, Bauhaus Pop, Blueprint, Sorbet and Chalkboard.
+
+![The same map in all five themes](docs/screenshots/themes.jpg)
 
 ![Desktop browser](docs/screenshots/desktop.jpg)
 
@@ -26,6 +30,9 @@ _Screenshots are from the web build in headless Chromium._
 - **Clusters:** press **New cluster**, or double-tap empty sky, to plant a new centre.
 - **Ideas:** tap a node, then **Add idea**. New ideas fan out away from the centre,
   in the same colour as their branch.
+- **Themes:** tap **Theme** on the home screen, or open **Map options** on a map,
+  to switch the whole app between five looks. Your choice is saved, and every
+  idea keeps its place in the palette, so a map stays recognisable in any theme.
 - **Room to breathe:** blocks never overlap. There is always at least 24 points of
   clear space between them; drop one onto another and its neighbours slide aside.
 - **Move:** drag a node and its whole branch comes with it. Pan the sky with one finger,
@@ -67,12 +74,19 @@ npx expo export --platform web --output-dir dist
 
 ## Design
 
-The whole app follows Piet Mondrian's De Stijl paintings, above all
-*Composition with Red, Blue and Yellow* (1930): an off-white ground, thick black
-lines, square corners and flat blocks of the three primaries. Ideas are square
-blocks; the lines between them only run horizontally and vertically; buttons,
-cards and sheets are framed in black with no rounded corners, shadows or
-gradients. The home screen title sits in a small Mondrian composition, and so
-does the app icon. The palette is shades of red, yellow and blue plus white, grey
-and black. Type is Outfit for titles and Manrope for everything else. Animations
-ease smoothly and never bounce.
+There are five themes, each with its own colours, type, idea shape, line style,
+corners and ground. A stored idea colour is a slot in the palette (first colour,
+second shade and so on), so switching themes redraws every map in the new
+palette without changing the map itself.
+
+| Theme | Look | Inspired by |
+| --- | --- | --- |
+| **Mondrian** (default) | Off-white ground, square blocks of red, yellow and blue, thick black lines that run only across and down, no rounded corners or shadows. Outfit and Manrope. | Piet Mondrian, *Composition with Red, Blue and Yellow* (1930) |
+| **Bauhaus Pop** | The look from before Mondrian: round primary-colour ideas with ink outlines and solid block shadows, gentle arcs, a dot grid, pill buttons. | Bauhaus posters and print |
+| **Blueprint** | Deep drafting blue with a grid, white and pastel outlines, tinted fills, right-angled lines and IBM Plex Mono throughout. | Architectural blueprints |
+| **Sorbet** | Warm cream, soft pastel pebbles with no outlines, soft shadows, curved stems, very round corners and Nunito. | Pastel product design |
+| **Chalkboard** | Dark green slate, dashed chalk outlines and lines, hand-written Caveat titles. | A classroom chalkboard |
+
+Animations ease smoothly and never bounce. Theme definitions live in
+`my-app/src/theme/themes.ts`; how a node is drawn in each theme is in
+`my-app/src/theme/look.ts`.
