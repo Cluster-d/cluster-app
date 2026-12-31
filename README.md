@@ -5,7 +5,7 @@ Put an idea in the middle. Let the rest orbit.
 Cluster·d is a mind-mapping app for phones, tablets and the web. A cluster starts
 with one big idea, and everything related branches off it as smaller ideas. Drag
 them around, fold branches away, and flip to an outline when you want the same
-ideas as a plain list. Pick from five themes; the default is styled like a Piet
+ideas as a plain list. Pick from six themes; the default is styled like a Piet
 Mondrian painting.
 
 | Your maps | A map | Selected | Add an idea |
@@ -16,9 +16,9 @@ Mondrian painting.
 | --- | --- | --- | --- |
 | ![](docs/screenshots/folded.jpg) | ![](docs/screenshots/outline.jpg) | ![](docs/screenshots/options.jpg) | ![](docs/screenshots/tidied.jpg) |
 
-**Five themes:** Mondrian, Bauhaus Pop, Blueprint, Sorbet and Chalkboard.
+**Six themes:** Mondrian, Bauhaus Pop, Blueprint, Sorbet, Chalkboard and Night.
 
-![The same map in all five themes](docs/screenshots/themes.jpg)
+![The same map in all six themes](docs/screenshots/themes.jpg)
 
 ![Desktop browser](docs/screenshots/desktop.jpg)
 
@@ -31,7 +31,7 @@ _Screenshots are from the web build in headless Chromium._
 - **Ideas:** tap a node, then **Add idea**. New ideas fan out away from the centre,
   in the same colour as their branch.
 - **Themes:** tap **Theme** on the home screen, or open **Map options** on a map,
-  to switch the whole app between five looks. Your choice is saved, and every
+  to switch the whole app between six looks. Your choice is saved, and every
   idea keeps its place in the palette, so a map stays recognisable in any theme.
 - **Room to breathe:** blocks never overlap. There is always at least 24 points of
   clear space between them; drop one onto another and its neighbours slide aside.
@@ -74,7 +74,7 @@ npx expo export --platform web --output-dir dist
 
 ## Design
 
-There are five themes, each with its own colours, type, idea shape, line style,
+There are six themes, each with its own colours, type, idea shape, line style,
 corners and ground. A stored idea colour is a slot in the palette (first colour,
 second shade and so on), so switching themes redraws every map in the new
 palette without changing the map itself.
@@ -86,6 +86,7 @@ palette without changing the map itself.
 | **Blueprint** | Deep drafting blue with a grid, white and pastel outlines, tinted fills, right-angled lines and IBM Plex Mono throughout. | Architectural blueprints |
 | **Sorbet** | Warm cream, soft pastel pebbles with no outlines, soft shadows, curved stems, very round corners and Nunito. | Pastel product design |
 | **Chalkboard** | Dark green slate, dashed chalk outlines and lines, hand-written Caveat titles. | A classroom chalkboard |
+| **Night** | Grayscale for night use: near-black ground, round ideas in soft greys with no colour at all, curved lines and a faint dot grid. | Dark mode on phones |
 
 Animations ease smoothly and never bounce. Theme definitions live in
 `my-app/src/theme/themes.ts`; how a node is drawn in each theme is in

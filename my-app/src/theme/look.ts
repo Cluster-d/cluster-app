@@ -27,7 +27,11 @@ export function nodeLook(theme: Theme, stored: string, depth: number): NodeLook 
   const borderWidth = theme.node.border === 'none' ? 0 : theme.node.borderWidth(depth);
   const borderColor = theme.node.border === 'ink' ? theme.colors.ink : color;
   const label =
-    theme.node.label === 'auto' ? readableTextColor(fill, theme.colors.text, '#ffffff') : theme.node.label;
+    theme.node.label === 'auto'
+      ? theme.dark
+        ? readableTextColor(fill, theme.colors.bg, theme.colors.text)
+        : readableTextColor(fill, theme.colors.text, '#ffffff')
+      : theme.node.label;
   const k = SHAPE_ROUNDNESS[theme.node.shape];
   return {
     fill,

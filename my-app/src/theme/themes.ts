@@ -7,7 +7,7 @@ import { hexToRgb, isHexColor, normalizeHex, withAlpha } from '../model/color';
  * Every palette has the same 12 slots, so a node keeps its place when the theme
  * changes: slot 0 stays the theme's "first" colour, slot 2 its "third", and so on.
  */
-export type ThemeId = 'mondrian' | 'bauhaus' | 'blueprint' | 'sorbet' | 'chalkboard';
+export type ThemeId = 'mondrian' | 'bauhaus' | 'blueprint' | 'sorbet' | 'chalkboard' | 'night';
 
 export interface Swatch {
   name: string;
@@ -436,6 +436,77 @@ const CHALKBOARD: Theme = {
   link: { style: 'arc', color: 'node', width: 2.5, dash: '7 6', opacity: 0.9 },
 };
 
+const NIGHT: Theme = {
+  id: 'night',
+  name: 'Night',
+  description: 'Soft greys on near-black, easy on the eyes after dark.',
+  dark: true,
+  colors: {
+    bg: '#121212',
+    bgDeep: '#0b0b0b',
+    surface: '#1c1c1c',
+    surfaceRaised: '#262626',
+    border: 'rgba(255, 255, 255, 0.12)',
+    ink: '#e6e6e6',
+    text: '#ededed',
+    textDim: '#b0b0b0',
+    textMuted: '#7a7a7a',
+    accent: '#e6e6e6',
+    accentInk: '#121212',
+    link: '#d0d0d0',
+    danger: '#d9d9d9',
+    dangerInk: '#d9d9d9',
+    chip: '#262626',
+    toast: '#e6e6e6',
+    toastText: '#121212',
+    toastAction: '#444444',
+    backdrop: 'rgba(0, 0, 0, 0.6)',
+  },
+  palette: [
+    { name: 'Chalk', hex: '#e8e8e8' },
+    { name: 'Silver', hex: '#bdbdbd' },
+    { name: 'Pewter', hex: '#8a8a8a' },
+    { name: 'Snow', hex: '#f7f7f7' },
+    { name: 'Ash', hex: '#a3a3a3' },
+    { name: 'Steel', hex: '#6b6b6b' },
+    { name: 'Mist', hex: '#d6d6d6' },
+    { name: 'Stone', hex: '#969696' },
+    { name: 'Graphite', hex: '#575757' },
+    { name: 'Fog', hex: '#cfcfcf' },
+    { name: 'Slate', hex: '#858585' },
+    { name: 'Charcoal', hex: '#3d3d3d' },
+  ],
+  fonts: {
+    display: 'Outfit_700Bold',
+    displayHeavy: 'Outfit_800ExtraBold',
+    body: 'Manrope_500Medium',
+    bodySemi: 'Manrope_600SemiBold',
+    bodyBold: 'Manrope_700Bold',
+  },
+  chrome: {
+    radius: { sm: 10, md: 14, lg: 20, pill: 999 },
+    line: 1,
+    shadow: () => undefined,
+    sheetTop: 'grabber',
+    header: 'logo',
+    borderStyle: 'solid',
+  },
+  ground: { kind: 'dots', color: 'rgba(255, 255, 255, 0.08)', cell: 28 },
+  node: {
+    shape: 'circle',
+    fill: 'solid',
+    border: 'none',
+    borderWidth: () => 0,
+    borderStyle: 'solid',
+    shadow: (_c, d) => (d === 0 ? '0 0 0 6px rgba(255, 255, 255, 0.06)' : undefined),
+    label: 'auto',
+    labelFont: 'body',
+    ring: '#ededed',
+    ringStyle: 'solid',
+  },
+  link: { style: 'curve', color: 'node', width: 2.5, opacity: 0.6 },
+};
+
 function darkenHex(hex: string) {
   const { r, g, b } = hexToRgb(hex);
   return `#${[r, g, b]
@@ -447,7 +518,7 @@ function darkenHex(hex: string) {
     .join('')}`;
 }
 
-export const THEMES: readonly Theme[] = [MONDRIAN, BAUHAUS, BLUEPRINT, SORBET, CHALKBOARD];
+export const THEMES: readonly Theme[] = [MONDRIAN, BAUHAUS, BLUEPRINT, SORBET, CHALKBOARD, NIGHT];
 export const DEFAULT_THEME_ID: ThemeId = 'mondrian';
 
 export function getTheme(id: string | undefined | null): Theme {

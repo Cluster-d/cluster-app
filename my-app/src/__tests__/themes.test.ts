@@ -2,9 +2,16 @@ import { contrastRatio } from '../model/color';
 import { DEFAULT_THEME_ID, THEMES, getTheme, nextClusterColor, nodeLook, resolveColor } from '../theme';
 
 describe('themes', () => {
-  it('offers five themes, Mondrian first and by default', () => {
-    expect(THEMES).toHaveLength(5);
-    expect(THEMES.map((t) => t.id)).toEqual(['mondrian', 'bauhaus', 'blueprint', 'sorbet', 'chalkboard']);
+  it('offers six themes, Mondrian first and by default', () => {
+    expect(THEMES).toHaveLength(6);
+    expect(THEMES.map((t) => t.id)).toEqual([
+      'mondrian',
+      'bauhaus',
+      'blueprint',
+      'sorbet',
+      'chalkboard',
+      'night',
+    ]);
     expect(DEFAULT_THEME_ID).toBe('mondrian');
     expect(getTheme('nope').id).toBe('mondrian');
     expect(getTheme(undefined).id).toBe('mondrian');
@@ -25,7 +32,7 @@ describe('themes', () => {
     expect(new Set(THEMES.map((t) => t.colors.bg)).size).toBe(THEMES.length);
     expect(new Set(THEMES.map((t) => t.node.shape)).size).toBeGreaterThanOrEqual(4);
     expect(new Set(THEMES.map((t) => t.link.style)).size).toBe(3);
-    expect(THEMES.filter((t) => t.dark).length).toBe(2);
+    expect(THEMES.filter((t) => t.dark).length).toBe(3);
   });
 
   it('brings back the round, primary-colour look from before Mondrian', () => {
@@ -86,5 +93,17 @@ describe('themes', () => {
     const bp = nodeLook(getTheme('blueprint'), '#ffd25a', 1);
     expect(bp.fill).not.toBe('#ffd25a');
     expect(bp.borderColor).toBe('#ffd25a');
+  });
+
+  it('offers a grayscale night theme with no colour at all', () => {
+    const n = getTheme('night');
+    expect(n.dark).toBe(true);
+    const grey = (hex: string) => hex.slice(1, 3) === hex.slice(3, 5) && hex.slice(3, 5) === hex.slice(5, 7);
+    for (const s of n.palette) expect(grey(s.hex)).toBe(true);
+    for (const c of [n.colors.bg, n.colors.surface, n.colors.text, n.colors.accent, n.colors.danger]) {
+      expect(grey(c)).toBe(true);
+    }
+    // Mondrian red is drawn in the night theme's first grey.
+    expect(resolveColor('#d42a23', n)).toBe('#e8e8e8');
   });
 });

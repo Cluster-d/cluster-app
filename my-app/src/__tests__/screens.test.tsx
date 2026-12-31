@@ -75,7 +75,7 @@ describe('Home', () => {
     expect(screen.getByTestId('header-mondrian')).toBeTruthy();
     await fireEvent.press(screen.getByTestId('open-themes'));
     expect(screen.getByTestId('theme-sheet')).toBeTruthy();
-    for (const name of ['Mondrian', 'Bauhaus Pop', 'Blueprint', 'Sorbet', 'Chalkboard']) {
+    for (const name of ['Mondrian', 'Bauhaus Pop', 'Blueprint', 'Sorbet', 'Chalkboard', 'Night']) {
       expect(screen.getByText(name)).toBeTruthy();
     }
     expect(screen.getByTestId('theme-mondrian').props.accessibilityState.selected).toBe(true);
