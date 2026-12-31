@@ -15,9 +15,11 @@ import { useNodePositions } from '../hooks/useNodePositions';
 import { fitCamera, screenToWorld, zoomAround, type Camera, type Insets } from '../lib/camera';
 import { boundsOf, depthOf, descendantIds, hiddenCount, nodeRadius, visibleNodes } from '../model/graph';
 import type { ClusterMap } from '../model/types';
-import type { CameraValues } from './canvasTypes';
+import { useTheme } from '../theme';
+import type { CameraValues, TrailValues } from './canvasTypes';
 import LinkLayer, { type LinkSpec } from './LinkLayer';
 import NodeOrb, { WORLD_OFFSET } from './NodeOrb';
+import CometTrail from './CometTrail';
 import PaperGrid from './PaperGrid';
 
 export interface CanvasHandle {
@@ -59,6 +61,17 @@ export default function Canvas({
   const oy = useSharedValue(0);
   const scale = useSharedValue(1);
   const camera: CameraValues = useMemo(() => ({ ox, oy, scale }), [ox, oy, scale]);
+  const trailX = useSharedValue(0);
+  const trailY = useSharedValue(0);
+  const trailEnergy = useSharedValue(0);
+  const trailRadius = useSharedValue(40);
+  const trailRestart = useSharedValue(0);
+  const trail: TrailValues = useMemo(
+    () => ({ x: trailX, y: trailY, energy: trailEnergy, radius: trailRadius, restart: trailRestart }),
+    [trailX, trailY, trailEnergy, trailRadius, trailRestart],
+  );
+  const t = useTheme();
+  const comet = Boolean(t.effects?.comet);
   const didFit = useRef(false);
   const containerRef = useRef<React.ComponentRef<typeof View>>(null);
 
@@ -259,6 +272,7 @@ export default function Canvas({
         <View style={styles.fill}>
           <LinkLayer links={links} camera={camera} width={size.width} height={size.height} />
           <Animated.View style={[styles.world, worldStyle]} pointerEvents="box-none">
+            {comet && <CometTrail trail={trail} color={t.colors.text} />}
             {ordered.map(({ node, depth }) => {
               const pos = positions.get(node.id);
               if (!pos) return null;
@@ -276,6 +290,7 @@ export default function Canvas({
                   dimmed={Boolean(selectedBranch && !selectedBranch.has(node.id))}
                   hiddenCount={hiddenCount(map, node.id)}
                   camera={camera}
+                  trail={comet ? trail : undefined}
                   canvasGesture={background}
                   onSelect={onSelect}
                   onToggle={onToggle}

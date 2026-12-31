@@ -20,6 +20,10 @@ Mondrian painting.
 
 ![The same map in all six themes](docs/screenshots/themes.jpg)
 
+In Night, a dragged idea leaves a comet trail:
+
+<img src="docs/screenshots/night-comet.jpg" width="300">
+
 ![Desktop browser](docs/screenshots/desktop.jpg)
 
 _Screenshots are from the web build in headless Chromium._
@@ -86,7 +90,7 @@ palette without changing the map itself.
 | **Blueprint** | Deep drafting blue with a grid, white and pastel outlines, tinted fills, right-angled lines and IBM Plex Mono throughout. | Architectural blueprints |
 | **Sorbet** | Warm cream, soft pastel pebbles with no outlines, soft shadows, curved stems, very round corners and Nunito. | Pastel product design |
 | **Chalkboard** | Dark green slate, dashed chalk outlines and lines, hand-written Caveat titles. | A classroom chalkboard |
-| **Night** | Grayscale for night use: near-black ground, round ideas in soft greys with no colour at all, curved lines and a faint dot grid. | Dark mode on phones |
+| **Night** | Grayscale for night use: a plain near-black ground, round ideas in soft greys with no colour at all, curved lines, and a glowing comet trail with specks of dust behind any idea you drag. | Dark mode on phones, comets |
 
 Animations ease smoothly and never bounce. Theme definitions live in
 `my-app/src/theme/themes.ts`; how a node is drawn in each theme is in

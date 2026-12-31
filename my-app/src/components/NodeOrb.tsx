@@ -14,8 +14,8 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { haptics } from '../lib/haptics';
 import type { ClusterNode } from '../model/types';
 import { nodeLook, useStyles, useTheme, type Theme } from '../theme';
-import { motion } from '../theme/motion';
-import type { CameraValues, PositionPair } from './canvasTypes';
+import { EASE_OUT, motion } from '../theme/motion';
+import type { CameraValues, PositionPair, TrailValues } from './canvasTypes';
 
 type AnyGesture = NonNullable<PanGestureConfig['block']>;
 
@@ -43,6 +43,8 @@ interface Props {
   dimmed: boolean;
   hiddenCount: number;
   camera: CameraValues;
+  /** When the theme has comet trails, the trail this node feeds while dragged. */
+  trail?: TrailValues;
   canvasGesture: AnyGesture;
   onSelect: (id: string) => void;
   onToggle: (id: string) => void;
@@ -61,6 +63,7 @@ function NodeOrb({
   dimmed,
   hiddenCount,
   camera,
+  trail,
   canvasGesture,
   onSelect,
   onToggle,
@@ -90,6 +93,13 @@ function NodeOrb({
     block: canvasGesture,
     onActivate: () => {
       lift.set(withTiming(1.06, motion.quick));
+      if (trail) {
+        trail.x.set(position.x.get());
+        trail.y.set(position.y.get());
+        trail.radius.set(radius);
+        trail.restart.set(trail.restart.get() + 1);
+        trail.energy.set(withTiming(1, motion.quick));
+      }
       scheduleOnRN(haptics.light);
       scheduleOnRN(onSelect, id);
     },
@@ -101,9 +111,15 @@ function NodeOrb({
         movers[i].x.set(movers[i].x.get() + dx);
         movers[i].y.set(movers[i].y.get() + dy);
       }
+      if (trail) {
+        trail.x.set(position.x.get());
+        trail.y.set(position.y.get());
+      }
     },
     onDeactivate: () => {
       lift.set(withTiming(1, motion.quick));
+      // The tail keeps flying in after the node lands, then fades.
+      if (trail) trail.energy.set(withTiming(0, { duration: 700, easing: EASE_OUT }));
       const xs: number[] = [];
       const ys: number[] = [];
       for (let i = 0; i < movers.length; i++) {
@@ -148,6 +164,8 @@ function NodeOrb({
       { translateY: position.y.value },
       { scale: (0.9 + appear.value * 0.1) * lift.value * (1 + ring.value * 0.05) },
     ],
+    // A node being dragged rides above the others.
+    zIndex: lift.value > 1.001 ? 10 : 0,
     opacity: appear.value,
   }));
 

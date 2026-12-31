@@ -69,6 +69,8 @@ export interface Theme {
     ring: string;
     ringStyle: 'solid' | 'dashed';
   };
+  /** Extra motion: a comet trail behind a node while it is dragged. */
+  effects?: { comet?: boolean };
   link: {
     style: 'arc' | 'elbow' | 'curve';
     color: 'ink' | 'node';
@@ -439,7 +441,7 @@ const CHALKBOARD: Theme = {
 const NIGHT: Theme = {
   id: 'night',
   name: 'Night',
-  description: 'Soft greys on near-black, easy on the eyes after dark.',
+  description: 'Soft greys on near-black, with comet trails as you drag.',
   dark: true,
   colors: {
     bg: '#121212',
@@ -491,7 +493,8 @@ const NIGHT: Theme = {
     header: 'logo',
     borderStyle: 'solid',
   },
-  ground: { kind: 'dots', color: 'rgba(255, 255, 255, 0.08)', cell: 28 },
+  ground: { kind: 'plain', color: 'transparent', cell: 28 },
+  effects: { comet: true },
   node: {
     shape: 'circle',
     fill: 'solid',

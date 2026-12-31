@@ -174,6 +174,15 @@ describe('Map screen', () => {
     expect(JSON.stringify(screen.getByTestId('node-n_root').props.style)).toContain('#d92d26');
   });
 
+  it('draws a comet trail layer only in the Night theme', async () => {
+    await renderWith(<MapScreen />);
+    expect(screen.queryByTestId('comet-trail')).toBeNull();
+    useMaps.setState({ themeId: 'night' });
+    await renderWith(<MapScreen />);
+    expect(screen.getByTestId('comet-trail')).toBeTruthy();
+    expect(screen.queryByTestId('ground-pattern')).toBeNull();
+  });
+
   it('renames the map from its title', async () => {
     await renderWith(<MapScreen />);
     await fireEvent.press(screen.getByTestId('map-title'));
