@@ -6,7 +6,7 @@ import { useAutoFocus } from '../hooks/useAutoFocus';
 import { childColor } from '../model/color';
 import { childrenOf, cleanLabel, depthOf, MAX_LABEL_LENGTH, MAX_NOTE_LENGTH } from '../model/graph';
 import type { ClusterMap } from '../model/types';
-import { colors, fonts, radius } from '../theme';
+import { colors, fonts } from '../theme';
 import IconButton from './IconButton';
 import Sheet from './Sheet';
 import Swatches from './Swatches';
@@ -168,7 +168,7 @@ const styles = StyleSheet.create({
   inputWrap: { position: 'relative' },
   input: {
     backgroundColor: colors.bg,
-    borderRadius: radius.md,
+    borderRadius: 0,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.borderStrong,
     color: colors.text,

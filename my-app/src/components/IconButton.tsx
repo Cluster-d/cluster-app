@@ -3,7 +3,7 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, type StyleProp, type ViewStyle } from 'react-native';
 
 import { haptics } from '../lib/haptics';
-import { colors, fonts, hardShadow, radius } from '../theme';
+import { colors, fonts, LINE } from '../theme';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -31,7 +31,7 @@ export default function IconButton({
   style,
   testID,
 }: Props) {
-  const tint = variant === 'primary' ? colors.accentInk : variant === 'danger' ? colors.danger : colors.text;
+  const tint = variant === 'primary' ? colors.accentInk : variant === 'danger' ? colors.surface : colors.text;
   return (
     <Pressable
       testID={testID}
@@ -65,7 +65,7 @@ const styles = StyleSheet.create({
   base: {
     minWidth: 44,
     height: 44,
-    borderRadius: radius.pill,
+    borderRadius: 0,
     alignItems: 'center',
     justifyContent: 'center',
     flexDirection: 'row',
@@ -74,22 +74,20 @@ const styles = StyleSheet.create({
   withLabel: { paddingHorizontal: 16 },
   surface: {
     backgroundColor: colors.surface,
-    borderWidth: 2,
+    borderWidth: LINE,
     borderColor: colors.ink,
-    boxShadow: hardShadow(2),
   },
   primary: {
     backgroundColor: colors.accent,
-    borderWidth: 2,
+    borderWidth: LINE,
     borderColor: colors.ink,
-    boxShadow: hardShadow(3),
   },
   dangerBg: {
-    backgroundColor: colors.surface,
-    borderWidth: 2,
-    borderColor: colors.danger,
+    backgroundColor: colors.red,
+    borderWidth: LINE,
+    borderColor: colors.ink,
   },
-  pressed: { opacity: 0.85, transform: [{ translateX: 1 }, { translateY: 1 }] },
+  pressed: { opacity: 0.8 },
   disabled: { opacity: 0.35 },
-  label: { fontFamily: fonts.bodyBold, fontSize: 15 },
+  label: { fontFamily: fonts.bodyBold, fontSize: 15, letterSpacing: 0.2 },
 });

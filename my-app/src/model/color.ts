@@ -77,14 +77,15 @@ export function contrastRatio(a: string, b: string): number {
 }
 
 /** Pick dark or light text, whichever reads better on `background`. */
-export function readableTextColor(background: string, dark = '#141414', light = '#ffffff'): string {
+export function readableTextColor(background: string, dark = '#111111', light = '#ffffff'): string {
   return contrastRatio(background, dark) >= contrastRatio(background, light) ? dark : light;
 }
 
 /**
- * The colour a child node gets: a little lighter than its parent at each level,
- * so a cluster reads as one family fading outward.
+ * The colour a child node gets when none is chosen: the same flat colour as
+ * its parent, as in a Mondrian painting, where a block is one pure colour.
+ * `depth` is kept so a future theme can vary shades by level.
  */
-export function childColor(parentColor: string, depth: number): string {
-  return lighten(parentColor, Math.min(0.12 + depth * 0.04, 0.4));
+export function childColor(parentColor: string, _depth = 0): string {
+  return normalizeHex(parentColor);
 }

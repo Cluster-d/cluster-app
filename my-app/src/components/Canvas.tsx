@@ -226,8 +226,10 @@ export default function Canvas({
           to: positions.get(n.id)!,
           color: n.color,
           dimmed: Boolean(selectedBranch && !selectedBranch.has(n.id)),
+          r1: nodeRadius(depthOf(map, n.parentId!)),
+          r2: nodeRadius(depthOf(map, n.id)),
         })),
-    [visible, positions, selectedBranch],
+    [visible, positions, selectedBranch, map],
   );
 
   const commitMove = useCallback(
@@ -252,7 +254,7 @@ export default function Canvas({
 
   return (
     <View ref={containerRef} style={styles.fill} onLayout={onLayout} testID="canvas">
-      <PaperGrid width={size.width} height={size.height} ox={ox} oy={oy} />
+      <PaperGrid />
       <GestureDetector gesture={background}>
         <View style={styles.fill}>
           <LinkLayer links={links} camera={camera} width={size.width} height={size.height} />

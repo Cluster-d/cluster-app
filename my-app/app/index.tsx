@@ -5,21 +5,21 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useShallow } from 'zustand/react/shallow';
 
 import IconButton from '../src/components/IconButton';
-import Logo from '../src/components/Logo';
 import MapCard from '../src/components/MapCard';
 import PromptSheet from '../src/components/PromptSheet';
+import MondrianHeader from '../src/components/MondrianHeader';
 import Sheet from '../src/components/Sheet';
 import PaperGrid from '../src/components/PaperGrid';
 import { haptics } from '../src/lib/haptics';
 import { useMaps } from '../src/store/useMaps';
-import { colors, fonts, hardShadow, palette } from '../src/theme';
+import { colors, fonts, LINE } from '../src/theme';
 
 const MAX_WIDTH = 960;
 
 export default function Home() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { width, height } = useWindowDimensions();
+  const { width } = useWindowDimensions();
   const { maps, order, hydrated, createMap, renameMap, deleteMap, seedIfEmpty } = useMaps(
     useShallow((s) => ({
       maps: s.maps,
@@ -62,19 +62,14 @@ export default function Home() {
 
   return (
     <View style={styles.screen}>
-      <PaperGrid width={width} height={height} />
+      <PaperGrid />
       <ScrollView
         contentContainerStyle={[
           styles.content,
           { paddingTop: insets.top + 28, paddingBottom: insets.bottom + 120, width: contentWidth + 40 },
         ]}
       >
-        <View style={styles.brand}>
-          <Logo size={44} />
-          <Text style={styles.wordmark} accessibilityRole="header">
-            Cluster<Text style={styles.dot}>·</Text>d
-          </Text>
-        </View>
+        <MondrianHeader />
         <Text style={styles.tagline}>Put an idea in the middle. Let the rest orbit.</Text>
 
         <View style={styles.sectionRow}>
@@ -201,10 +196,7 @@ export default function Home() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   content: { alignSelf: 'center', paddingHorizontal: 20 },
-  brand: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  wordmark: { color: colors.text, fontFamily: fonts.displayHeavy, fontSize: 42, letterSpacing: -1.4 },
-  dot: { color: palette[0].hex },
-  tagline: { color: colors.textDim, fontFamily: fonts.body, fontSize: 16, marginTop: 6 },
+  tagline: { color: colors.textDim, fontFamily: fonts.body, fontSize: 16, marginTop: 14 },
   sectionRow: { flexDirection: 'row', alignItems: 'baseline', gap: 8, marginTop: 36, marginBottom: 14 },
   section: {
     color: colors.textDim,
@@ -217,16 +209,16 @@ const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
   empty: {
     padding: 28,
-    borderRadius: 24,
-    borderWidth: 1,
-    borderStyle: 'dashed',
-    borderColor: colors.borderStrong,
+    borderRadius: 0,
+    borderWidth: LINE,
+    borderColor: colors.ink,
+    backgroundColor: colors.surface,
     alignItems: 'center',
     gap: 6,
   },
   emptyTitle: { color: colors.text, fontFamily: fonts.display, fontSize: 20 },
   emptyText: { color: colors.textDim, fontFamily: fonts.body, fontSize: 15, textAlign: 'center' },
   fabWrap: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
-  fab: { height: 54, paddingHorizontal: 26, boxShadow: hardShadow(4) },
+  fab: { height: 54, paddingHorizontal: 26 },
   options: { flexDirection: 'row', gap: 10, marginTop: 18, flexWrap: 'wrap' },
 });

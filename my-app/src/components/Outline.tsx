@@ -5,7 +5,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { haptics } from '../lib/haptics';
 import { toOutline } from '../model/graph';
 import type { ClusterMap } from '../model/types';
-import { colors, fonts, radius } from '../theme';
+import { colors, fonts, LINE } from '../theme';
 
 interface Props {
   map: ClusterMap;
@@ -87,10 +87,10 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingVertical: 10,
     paddingRight: 8,
-    borderRadius: radius.sm,
+    borderRadius: 0,
   },
-  dot: { width: 12, height: 12, borderRadius: 6, marginTop: 5, borderWidth: 2, borderColor: colors.ink },
-  rootDot: { width: 16, height: 16, borderRadius: 8, marginTop: 6 },
+  dot: { width: 12, height: 12, borderRadius: 0, marginTop: 5, borderWidth: LINE, borderColor: colors.ink },
+  rootDot: { width: 16, height: 16, borderRadius: 0, marginTop: 6 },
   texts: { flex: 1, gap: 2 },
   label: { color: colors.text, fontFamily: fonts.bodySemi, fontSize: 16 },
   rootLabel: { fontFamily: fonts.display, fontSize: 20, letterSpacing: -0.3 },
@@ -100,7 +100,7 @@ const styles = StyleSheet.create({
     fontFamily: fonts.bodyBold,
     fontSize: 12,
     backgroundColor: colors.surfaceRaised,
-    borderRadius: 10,
+    borderRadius: 0,
     paddingHorizontal: 8,
     paddingVertical: 2,
     overflow: 'hidden',

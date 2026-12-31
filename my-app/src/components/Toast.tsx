@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
 import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
 
-import { colors, fonts, radius } from '../theme';
+import { colors, fonts } from '../theme';
 import { EASE_OUT, motion } from '../theme/motion';
 
 export interface ToastMessage {
@@ -62,12 +62,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 16,
     backgroundColor: colors.ink,
-    borderRadius: radius.md,
+    borderRadius: 0,
     paddingHorizontal: 16,
     paddingVertical: 12,
     alignSelf: 'center',
     maxWidth: 520,
-    boxShadow: '0 8px 24px rgba(20, 20, 20, 0.25)',
   },
   text: { flexShrink: 1, color: colors.surface, fontFamily: fonts.bodySemi, fontSize: 14 },
   action: { color: colors.accent, fontFamily: fonts.bodyBold, fontSize: 14 },

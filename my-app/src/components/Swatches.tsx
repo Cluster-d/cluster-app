@@ -4,7 +4,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { haptics } from '../lib/haptics';
 import { readableTextColor } from '../model/color';
-import { colors, palette } from '../theme';
+import { colors, palette, LINE } from '../theme';
 
 interface Props {
   value: string | null;
@@ -55,8 +55,8 @@ const styles = StyleSheet.create({
   ring: {
     width: 46,
     height: 46,
-    borderRadius: 23,
-    borderWidth: 2,
+    borderRadius: 0,
+    borderWidth: LINE,
     borderColor: 'transparent',
     alignItems: 'center',
     justifyContent: 'center',
@@ -65,10 +65,10 @@ const styles = StyleSheet.create({
   dot: {
     width: 34,
     height: 34,
-    borderRadius: 17,
+    borderRadius: 0,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 2,
+    borderWidth: LINE,
     borderColor: colors.ink,
   },
 });

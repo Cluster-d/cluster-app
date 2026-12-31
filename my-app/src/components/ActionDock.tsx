@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
 
 import type { ClusterNode } from '../model/types';
-import { colors, fonts, hardShadow, radius } from '../theme';
+import { colors, fonts, LINE } from '../theme';
 import { EASE_OUT, motion } from '../theme/motion';
 import IconButton from './IconButton';
 
@@ -75,19 +75,18 @@ export default function ActionDock({
 const styles = StyleSheet.create({
   dock: {
     backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    borderWidth: 2,
+    borderRadius: 0,
+    borderWidth: LINE + 1,
     borderColor: colors.ink,
     padding: 12,
     paddingTop: 6,
     gap: 8,
-    boxShadow: hardShadow(5),
     width: '100%',
     maxWidth: 520,
     alignSelf: 'center',
   },
   header: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 6 },
-  dot: { width: 14, height: 14, borderRadius: 7, borderWidth: 2, borderColor: colors.ink },
+  dot: { width: 14, height: 14, borderRadius: 0, borderWidth: LINE, borderColor: colors.ink },
   title: { flex: 1, color: colors.text, fontFamily: fonts.display, fontSize: 18, letterSpacing: -0.3 },
   row: { flexDirection: 'row', gap: 8 },
   grow: { flex: 1 },

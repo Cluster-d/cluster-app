@@ -5,7 +5,7 @@ import { haptics } from '../lib/haptics';
 import { plural, timeAgo } from '../lib/time';
 import { roots } from '../model/graph';
 import type { ClusterMap } from '../model/types';
-import { colors, fonts, hardShadow, radius } from '../theme';
+import { colors, fonts, LINE } from '../theme';
 import IconButton from './IconButton';
 import MiniMap from './MiniMap';
 
@@ -67,19 +67,18 @@ export default function MapCard({ map, width, now, onOpen, onMore }: Props) {
 const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    borderWidth: 2,
+    borderRadius: 0,
+    borderWidth: LINE,
     borderColor: colors.ink,
     overflow: 'hidden',
-    boxShadow: hardShadow(4),
   },
-  pressed: { transform: [{ translateX: 2 }, { translateY: 2 }], boxShadow: hardShadow(2) },
+  pressed: { opacity: 0.85 },
   preview: {
     height: 120,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.bgDeep,
-    borderBottomWidth: 2,
+    borderBottomWidth: LINE,
     borderBottomColor: colors.ink,
   },
   emptyPreview: { color: colors.textMuted, fontFamily: fonts.body, fontSize: 13 },

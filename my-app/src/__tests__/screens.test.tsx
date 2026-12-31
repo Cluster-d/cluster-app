@@ -115,7 +115,7 @@ describe('Map screen', () => {
     expect(screen.getByTestId('node-n_hike')).toBeTruthy();
   });
 
-  it('adds an idea under the selected node with its colour family', async () => {
+  it('adds an idea under the selected node in the same colour', async () => {
     await renderWith(<MapScreen />);
     await fireEvent.press(screen.getByTestId('view-outline'));
     await fireEvent.press(screen.getByText('Sunday'));
@@ -126,7 +126,7 @@ describe('Map screen', () => {
     const m = state().maps.m_sample;
     const added = Object.values(m.nodes).find((n) => n.label === 'Movie night')!;
     expect(added.parentId).toBe('n_sun');
-    expect(added.color).not.toBe(m.nodes.n_root.color);
+    expect(added.color).toBe(m.nodes.n_sun.color);
   });
 
   it('folds everything from the options sheet', async () => {

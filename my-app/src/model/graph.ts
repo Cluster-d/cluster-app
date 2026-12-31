@@ -3,7 +3,7 @@ import type { ClusterMap, ClusterNode, OutlineRow } from './types';
 
 export const MAX_LABEL_LENGTH = 40;
 export const MAX_NOTE_LENGTH = 500;
-/** Clear space kept between the edges of any two visible nodes, in canvas points. */
+/** Clear space kept between the edges of any two visible nodes (square blocks), in canvas points. */
 export const NODE_GAP = 24;
 
 let counter = 0;
@@ -415,15 +415,16 @@ export function findCrowded(map: ClusterMap, gap = NODE_GAP): [string, string][]
       const a = nodes[i];
       const b = nodes[j];
       const need = nodeRadius(depthOf(map, a.id)) + nodeRadius(depthOf(map, b.id)) + gap;
-      if (Math.hypot(a.x - b.x, a.y - b.y) < need - 0.5) out.push([a.id, b.id]);
+      // Nodes are squares, so the gap between them is the larger of the two axis gaps.
+      if (Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)) < need - 0.5) out.push([a.id, b.id]);
     }
   }
   return out;
 }
 
 /**
- * Push visible nodes apart until every pair has at least `gap` of clear space
- * between their edges. Nodes listed in `pinned` never move; when both nodes of
+ * Push visible nodes (square blocks) apart until every pair has at least `gap`
+ * of clear space between their edges. Nodes listed in `pinned` never move; when both nodes of
  * a crowded pair can move, they share the distance. A moved node takes its
  * folded (hidden) branch with it.
  */
@@ -445,33 +446,35 @@ export function separateNodes(map: ClusterMap, pinned: Iterable<string> = [], ga
         const b = items[j];
         if (a.fixed && b.fixed) continue;
         const need = a.r + b.r + gap;
-        let dx = b.x - a.x;
-        let dy = b.y - a.y;
-        let d = Math.hypot(dx, dy);
-        if (d >= need) continue;
-        if (d < 1e-6) {
-          // Exactly on top of each other: pick a steady direction.
-          const angle = (i * 7 + j * 13) * 0.61803;
-          dx = Math.cos(angle);
-          dy = Math.sin(angle);
-          d = 1;
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        // Square blocks: crowded only when they are too close on both axes.
+        const overX = need - Math.abs(dx);
+        const overY = need - Math.abs(dy);
+        if (overX <= 0 || overY <= 0) continue;
+        // Slide along whichever axis needs the shorter move, away from the other
+        // node; exactly stacked nodes part sideways in a steady direction.
+        let ux = 0;
+        let uy = 0;
+        let push: number;
+        if (overX <= overY) {
+          ux = dx === 0 ? ((i + j) % 2 ? 1 : -1) : Math.sign(dx);
+          push = overX + 1;
         } else {
-          dx /= d;
-          dy /= d;
+          uy = dy === 0 ? ((i + j) % 2 ? 1 : -1) : Math.sign(dy);
+          push = overY + 1;
         }
-        // One extra point so rounding to whole points never eats the gap.
-        const push = need - Math.min(d, need) + 1;
         if (a.fixed) {
-          b.x += dx * push;
-          b.y += dy * push;
+          b.x += ux * push;
+          b.y += uy * push;
         } else if (b.fixed) {
-          a.x -= dx * push;
-          a.y -= dy * push;
+          a.x -= ux * push;
+          a.y -= uy * push;
         } else {
-          a.x -= (dx * push) / 2;
-          a.y -= (dy * push) / 2;
-          b.x += (dx * push) / 2;
-          b.y += (dy * push) / 2;
+          a.x -= (ux * push) / 2;
+          a.y -= (uy * push) / 2;
+          b.x += (ux * push) / 2;
+          b.y += (uy * push) / 2;
         }
         moved = true;
       }
@@ -582,7 +585,7 @@ export function outlineToText(map: ClusterMap): string {
 /** A small sample map so the first launch is not an empty void. */
 export function sampleMap(now = Date.now()): ClusterMap {
   let map = createMap('Weekend plans', now, 'm_sample');
-  const root = addRoot(map, { label: 'Weekend', color: '#1f56e0' }, { x: 0, y: 0 }, 'n_root');
+  const root = addRoot(map, { label: 'Weekend', color: '#d42a23' }, { x: 0, y: 0 }, 'n_root');
   map = root.map;
   const add = (parent: string, label: string, id: string) => {
     const r = addChild(map, parent, { label }, id);
@@ -596,8 +599,8 @@ export function sampleMap(now = Date.now()): ClusterMap {
   add('n_sun', 'Brunch', 'n_brunch');
   add('n_err', 'Groceries', 'n_groc');
   add('n_err', 'Dry cleaning', 'n_dry');
-  map = recolorBranch(map, 'n_sun', '#d92d26');
-  map = recolorBranch(map, 'n_err', '#1e9e4a');
-  map = recolorBranch(map, 'n_sat', '#ffc800');
+  map = recolorBranch(map, 'n_sun', '#1d3f9e');
+  map = recolorBranch(map, 'n_err', '#fbfaf6');
+  map = recolorBranch(map, 'n_sat', '#f5c518');
   return { ...tidyLayout(map), createdAt: now, updatedAt: now };
 }

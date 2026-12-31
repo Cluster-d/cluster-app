@@ -36,13 +36,8 @@ describe('color helpers', () => {
     }
   });
 
-  it('makes child colours lighter than the parent, but never white', () => {
-    const parent = '#1f56e0';
-    const child = childColor(parent, 0);
-    const grandchild = childColor(child, 1);
-    const lum = (h: string) => hexToRgb(h).r + hexToRgb(h).g + hexToRgb(h).b;
-    expect(lum(child)).toBeGreaterThan(lum(parent));
-    expect(lum(grandchild)).toBeGreaterThan(lum(child));
-    expect(childColor(parent, 50)).not.toBe('#ffffff');
+  it('gives children the same flat colour as their parent, like a Mondrian block', () => {
+    expect(childColor('#D42A23', 0)).toBe('#d42a23');
+    expect(childColor('#1d3f9e', 3)).toBe('#1d3f9e');
   });
 });

@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { arcPath } from '../components/LinkLayer';
+import { elbowPath } from '../components/LinkLayer';
 import MapCard from '../components/MapCard';
 import NodeSheet from '../components/NodeSheet';
 import { labelFontSize } from '../components/NodeOrb';
@@ -43,9 +43,9 @@ describe('NodeSheet', () => {
     expect(onSubmit).not.toHaveBeenCalled();
 
     await fireEvent.changeText(screen.getByTestId('node-label-input'), '  Picnic  ');
-    await fireEvent.press(screen.getByTestId('swatch-#ff6b5e'));
+    await fireEvent.press(screen.getByTestId('swatch-#ef5a2f'));
     await fireEvent.press(screen.getByTestId('node-save'));
-    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ label: '  Picnic  ', color: '#ff6b5e' }));
+    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ label: '  Picnic  ', color: '#ef5a2f' }));
   });
 
   it('defaults a new child to "match branch" (no colour)', async () => {
@@ -78,11 +78,11 @@ describe('NodeSheet', () => {
     expect(screen.getByDisplayValue('Child')).toBeTruthy();
     expect(screen.getByDisplayValue('A note')).toBeTruthy();
     expect(screen.queryByTestId('apply-branch-switch')).toBeNull();
-    await fireEvent.press(screen.getByTestId('swatch-#1e9e4a'));
+    await fireEvent.press(screen.getByTestId('swatch-#3a6fd8'));
     await fireEvent(screen.getByTestId('apply-branch-switch'), 'valueChange', true);
     await fireEvent.press(screen.getByTestId('node-save'));
     expect(onSubmit).toHaveBeenCalledWith(
-      expect.objectContaining({ label: 'Child', color: '#1e9e4a', applyToBranch: true }),
+      expect.objectContaining({ label: 'Child', color: '#3a6fd8', applyToBranch: true }),
     );
     await fireEvent.press(screen.getByTestId('node-delete'));
     expect(onDelete).toHaveBeenCalledWith('c');
@@ -178,8 +178,12 @@ describe('drawing helpers', () => {
     expect(labelFontSize('Supercalifragilisticexpialidocious', 31, 3)).toBe(9);
   });
 
-  it('draws a curved link between two points', async () => {
-    expect(arcPath(0, 0, 100, 0)).toBe('M 0 0 Q 50 14 100 0');
-    expect(arcPath(0, 0, 0, 0)).toBe('M 0 0 Q 0 0 0 0');
+  it('draws links as straight horizontal and vertical runs, like a Mondrian grid', async () => {
+    expect(elbowPath(0, 0, 100, 40)).toBe('M 0 0 H 50 V 40 H 100');
+    expect(elbowPath(0, 0, 30, -90)).toBe('M 0 0 V -45 H 30 V -90');
+    expect(elbowPath(0, 0, 0, 0)).toBe('M 0 0 H 0');
+    // Blocks that line up closely get one straight line, with no little step.
+    expect(elbowPath(0, 0, 200, 10, 40, 30)).toBe('M 0 5 H 200');
+    expect(elbowPath(0, 0, -12, 160, 40, 30)).toBe('M -6 0 V 160');
   });
 });

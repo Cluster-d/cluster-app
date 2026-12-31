@@ -1,50 +1,56 @@
 /**
- * "Primary" design tokens, after the Bauhaus and De Stijl painters: warm white
- * paper, black ink outlines, and flat planes of red, yellow and blue.
+ * "Mondrian" design tokens, after Piet Mondrian's De Stijl paintings such as
+ * Composition with Red, Blue and Yellow (1930): an off-white ground, thick
+ * black lines, square corners, and flat blocks of red, yellow and blue.
+ * No rounded corners, no shadows, no gradients.
  */
 export const colors = {
-  bg: '#f6f2e9',
-  bgDeep: '#ece6d8',
-  surface: '#ffffff',
-  surfaceSolid: '#ffffff',
-  surfaceRaised: '#efe9dc',
-  border: 'rgba(20, 20, 20, 0.14)',
-  borderStrong: '#141414',
-  ink: '#141414',
-  text: '#141414',
-  textDim: '#4a463f',
-  textMuted: '#857f73',
-  accent: '#ffc800',
-  accentInk: '#141414',
-  /** Text links and small actions on white, where yellow would not read. */
-  link: '#1f56e0',
-  danger: '#d92d26',
-  grid: 'rgba(20, 20, 20, 0.16)',
+  bg: '#f4f1ea',
+  bgDeep: '#e9e5dc',
+  surface: '#fbfaf6',
+  surfaceSolid: '#fbfaf6',
+  surfaceRaised: '#e9e5dc',
+  border: 'rgba(17, 17, 17, 0.14)',
+  borderStrong: '#111111',
+  ink: '#111111',
+  text: '#111111',
+  textDim: '#47443e',
+  textMuted: '#837e74',
+  accent: '#f5c518',
+  accentInk: '#111111',
+  /** Text links and small actions, where yellow would not read. */
+  link: '#1d3f9e',
+  danger: '#d42a23',
+  grid: 'rgba(17, 17, 17, 0.16)',
+  red: '#d42a23',
+  yellow: '#f5c518',
+  blue: '#1d3f9e',
 } as const;
 
-/** A hard, offset shadow in ink, like a print block. */
-export const hardShadow = (offset = 4) => `${offset}px ${offset}px 0 ${colors.ink}`;
+/** Width of the black lines that divide everything, in points. */
+export const LINE = 3;
 
-/** Node colours: shades of the three primaries, plus green and ink. */
+/** Node colours: shades of Mondrian's three primaries, plus his white, grey and black. */
 export const palette = [
-  { name: 'Signal red', hex: '#d92d26' },
-  { name: 'Primary yellow', hex: '#ffc800' },
-  { name: 'Primary blue', hex: '#1f56e0' },
-  { name: 'Coral red', hex: '#ff6b5e' },
-  { name: 'Lemon', hex: '#ffe45c' },
-  { name: 'Sky blue', hex: '#5b9bff' },
-  { name: 'Brick red', hex: '#a8231e' },
-  { name: 'Mustard', hex: '#e8a200' },
-  { name: 'Navy', hex: '#12307f' },
-  { name: 'Green', hex: '#1e9e4a' },
-  { name: 'Ink', hex: '#141414' },
+  { name: 'Mondrian red', hex: '#d42a23' },
+  { name: 'Mondrian yellow', hex: '#f5c518' },
+  { name: 'Mondrian blue', hex: '#1d3f9e' },
+  { name: 'Vermilion', hex: '#ef5a2f' },
+  { name: 'Lemon', hex: '#fbe158' },
+  { name: 'Cobalt', hex: '#3a6fd8' },
+  { name: 'Crimson', hex: '#9c1f1a' },
+  { name: 'Ochre', hex: '#d99a0b' },
+  { name: 'Navy', hex: '#14285e' },
+  { name: 'White', hex: '#fbfaf6' },
+  { name: 'Grey', hex: '#c9c5bc' },
+  { name: 'Black', hex: '#111111' },
 ] as const;
 
 export const DEFAULT_NODE_COLOR = palette[0].hex;
 
-/** Cycle through the palette so each new cluster gets its own colour. */
+/** Cycle through the three primaries first, so each new cluster gets its own colour. */
 export function nextClusterColor(usedCount: number): string {
-  return palette[usedCount % palette.length].hex;
+  return palette[usedCount % 9].hex;
 }
 
 export const fonts = {
@@ -55,5 +61,6 @@ export const fonts = {
   bodyBold: 'Manrope_700Bold',
 } as const;
 
-export const radius = { sm: 10, md: 14, lg: 20, pill: 999 } as const;
+/** Mondrian has no curves: every corner is square. */
+export const radius = { sm: 0, md: 0, lg: 0, pill: 0 } as const;
 export const space = (n: number) => n * 4;

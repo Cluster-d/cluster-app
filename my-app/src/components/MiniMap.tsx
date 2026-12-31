@@ -1,5 +1,7 @@
 import React, { memo, useMemo } from 'react';
-import Svg, { Circle, Line } from 'react-native-svg';
+import Svg, { Path, Rect } from 'react-native-svg';
+
+import { elbowPath } from './LinkLayer';
 
 import { boundsOf, depthOf, nodeRadius, visibleNodes } from '../model/graph';
 import type { ClusterMap } from '../model/types';
@@ -13,7 +15,7 @@ interface Props {
   height: number;
 }
 
-/** A tiny static constellation of a map, for the home screen cards. */
+/** A tiny static picture of a map, for the home screen cards. */
 function MiniMap({ map, width, height }: Props) {
   const shapes = useMemo(() => {
     const nodes = visibleNodes(map);
@@ -49,10 +51,19 @@ function MiniMap({ map, width, height }: Props) {
   return (
     <Svg width={width} height={height}>
       {shapes?.lines.map((l) => (
-        <Line key={l.id} x1={l.a.x} y1={l.a.y} x2={l.b.x} y2={l.b.y} stroke={INK} strokeWidth={1.5} />
+        <Path key={l.id} d={elbowPath(l.a.x, l.a.y, l.b.x, l.b.y)} stroke={INK} strokeWidth={2} fill="none" />
       ))}
       {shapes?.dots.map((d) => (
-        <Circle key={d.id} cx={d.x} cy={d.y} r={d.r} fill={d.color} stroke={INK} strokeWidth={1.5} />
+        <Rect
+          key={d.id}
+          x={d.x - d.r}
+          y={d.y - d.r}
+          width={d.r * 2}
+          height={d.r * 2}
+          fill={d.color}
+          stroke={INK}
+          strokeWidth={2}
+        />
       ))}
     </Svg>
   );

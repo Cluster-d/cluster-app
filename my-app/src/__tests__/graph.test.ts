@@ -102,9 +102,9 @@ describe('structure', () => {
     expect(nodeRadius(9)).toBe(nodeRadius(3));
   });
 
-  it('children inherit a lighter shade unless given a colour', () => {
+  it('children take their parent’s colour unless given one', () => {
     const m = tree();
-    expect(m.nodes.a.color).not.toBe(m.nodes.root.color);
+    expect(m.nodes.a.color).toBe(m.nodes.root.color);
     const withColor = addChild(m, 'root', { label: 'C', color: '#ff0000' }, 'c').map;
     expect(withColor.nodes.c.color).toBe('#ff0000');
   });
@@ -215,10 +215,11 @@ describe('editing', () => {
     expect(updateNode(m, 'missing', { label: 'x' })).toBe(m);
   });
 
-  it('recolours a whole branch in matching shades', () => {
-    const m = recolorBranch(tree(), 'a', '#ffc800');
-    expect(m.nodes.a.color).toBe('#ffc800');
-    expect(m.nodes.a1.color).not.toBe(tree().nodes.a1.color);
+  it('recolours a whole branch', () => {
+    const m = recolorBranch(tree(), 'a', '#f5c518');
+    expect(m.nodes.a.color).toBe('#f5c518');
+    expect(m.nodes.a1.color).toBe('#f5c518');
+    expect(m.nodes.a1x.color).toBe('#f5c518');
     expect(m.nodes.b.color).toBe(tree().nodes.b.color);
   });
 
@@ -292,8 +293,9 @@ describe('sample map', () => {
 });
 
 describe('spacing (nodes never overlap)', () => {
+  // Nodes are square blocks, so the clear space is the larger of the two axis gaps.
   const gapBetween = (m: ClusterMap, a: string, b: string) =>
-    Math.hypot(m.nodes[a].x - m.nodes[b].x, m.nodes[a].y - m.nodes[b].y) -
+    Math.max(Math.abs(m.nodes[a].x - m.nodes[b].x), Math.abs(m.nodes[a].y - m.nodes[b].y)) -
     nodeRadius(depthOf(m, a)) -
     nodeRadius(depthOf(m, b));
 

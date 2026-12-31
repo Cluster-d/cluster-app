@@ -14,7 +14,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { haptics } from '../lib/haptics';
 import { readableTextColor } from '../model/color';
 import type { ClusterNode } from '../model/types';
-import { colors, fonts, hardShadow } from '../theme';
+import { colors, fonts, LINE } from '../theme';
 import { motion } from '../theme/motion';
 import type { CameraValues, PositionPair } from './canvasTypes';
 
@@ -163,8 +163,7 @@ function NodeOrb({
 
   const size = radius * 2;
   const fontSize = labelFontSize(node.label, radius, depth);
-  const outline = depth === 0 ? 3 : 2.5;
-  const shadow = depth === 0 ? 5 : depth === 1 ? 4 : 3;
+  const outline = depth === 0 ? LINE + 2 : depth === 1 ? LINE + 1 : LINE;
 
   return (
     <GestureDetector gesture={gesture}>
@@ -182,11 +181,9 @@ function NodeOrb({
             top: WORLD_OFFSET - radius,
             width: size,
             height: size,
-            borderRadius: radius,
             backgroundColor: node.color,
             borderWidth: outline,
             borderColor: colors.ink,
-            boxShadow: hardShadow(shadow),
           },
           style,
         ]}
@@ -198,7 +195,6 @@ function NodeOrb({
             {
               width: size + 16,
               height: size + 16,
-              borderRadius: radius + 8,
               left: -8 - outline,
               top: -8 - outline,
             },
@@ -225,7 +221,6 @@ function NodeOrb({
           style={[
             styles.veil,
             {
-              borderRadius: radius,
               left: -outline - 1,
               top: -outline - 1,
               right: -outline - 1,
@@ -254,9 +249,8 @@ const styles = StyleSheet.create({
   },
   ring: {
     position: 'absolute',
-    borderWidth: 2.5,
+    borderWidth: LINE,
     borderColor: colors.ink,
-    borderStyle: 'dashed',
   },
   veil: { position: 'absolute', backgroundColor: colors.bg },
   label: {
@@ -270,7 +264,6 @@ const styles = StyleSheet.create({
     minWidth: 28,
     paddingHorizontal: 6,
     height: 22,
-    borderRadius: 11,
     backgroundColor: colors.ink,
     borderWidth: 2,
     borderColor: colors.surface,

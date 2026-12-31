@@ -2,11 +2,11 @@
 
 Put an idea in the middle. Let the rest orbit.
 
-Cluster·d is a mind-mapping app for phones, tablets and the web. Each map is a
-sheet of paper: a cluster starts with one big idea, and everything related
-branches off it as smaller circles in bold red, yellow and blue. Drag them around,
-fold branches away, and flip to an outline when you want the same ideas as a
-plain list.
+Cluster·d is a mind-mapping app for phones, tablets and the web, styled like a
+Piet Mondrian painting. A cluster starts with one big idea, and everything related
+branches off it as smaller blocks of red, yellow, blue and white, joined by thick
+black lines that run only across and down. Drag them around, fold branches away,
+and flip to an outline when you want the same ideas as a plain list.
 
 | Your maps | A map | Selected | Add an idea |
 | --- | --- | --- | --- |
@@ -25,8 +25,8 @@ _Screenshots are from the web build in headless Chromium._
 - **Maps:** keep as many maps as you like. Each card shows a tiny preview of the map.
 - **Clusters:** press **New cluster**, or double-tap empty sky, to plant a new centre.
 - **Ideas:** tap a node, then **Add idea**. New ideas fan out away from the centre,
-  in a lighter shade of their branch's colour.
-- **Room to breathe:** nodes never overlap. There is always at least 24 points of
+  in the same colour as their branch.
+- **Room to breathe:** blocks never overlap. There is always at least 24 points of
   clear space between them; drop one onto another and its neighbours slide aside.
 - **Move:** drag a node and its whole branch comes with it. Pan the sky with one finger,
   pinch to zoom, or use the zoom buttons. **Fit** frames everything.
@@ -67,9 +67,12 @@ npx expo export --platform web --output-dir dist
 
 ## Design
 
-The look follows the Bauhaus and De Stijl painters, above all Piet Mondrian's
-*Composition with Red, Blue and Yellow* (1930): warm white paper, black ink
-outlines, and flat planes of primary colour. The palette is shades of red, yellow
-and blue, plus green and ink. Buttons and cards carry a hard, offset ink shadow
-like a print block. Type is Outfit for titles and Manrope for everything else.
-Animations ease smoothly and never bounce.
+The whole app follows Piet Mondrian's De Stijl paintings, above all
+*Composition with Red, Blue and Yellow* (1930): an off-white ground, thick black
+lines, square corners and flat blocks of the three primaries. Ideas are square
+blocks; the lines between them only run horizontally and vertically; buttons,
+cards and sheets are framed in black with no rounded corners, shadows or
+gradients. The home screen title sits in a small Mondrian composition, and so
+does the app icon. The palette is shades of red, yellow and blue plus white, grey
+and black. Type is Outfit for titles and Manrope for everything else. Animations
+ease smoothly and never bounce.

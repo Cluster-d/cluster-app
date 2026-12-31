@@ -32,7 +32,7 @@ import {
   updateNode,
 } from '../../src/model/graph';
 import { useCanRedo, useCanUndo, useMaps } from '../../src/store/useMaps';
-import { colors, fonts, hardShadow, nextClusterColor, radius } from '../../src/theme';
+import { colors, fonts, nextClusterColor, LINE } from '../../src/theme';
 
 type ViewMode = 'map' | 'outline';
 
@@ -242,7 +242,7 @@ export default function MapScreen() {
         />
       ) : (
         <>
-          <PaperGrid width={0} height={0} />
+          <PaperGrid />
           <Outline
             map={map}
             topInset={topBarHeight + 12}
@@ -485,13 +485,12 @@ const styles = StyleSheet.create({
   switch: {
     flexDirection: 'row',
     backgroundColor: colors.surface,
-    borderRadius: radius.pill,
-    borderWidth: 2,
+    borderRadius: 0,
+    borderWidth: LINE,
     borderColor: colors.ink,
     padding: 3,
-    boxShadow: hardShadow(3),
   },
-  switchItem: { paddingHorizontal: 18, paddingVertical: 7, borderRadius: radius.pill },
+  switchItem: { paddingHorizontal: 18, paddingVertical: 7, borderRadius: 0 },
   switchItemOn: { backgroundColor: colors.ink },
   switchText: { color: colors.textDim, fontFamily: fonts.bodyBold, fontSize: 13 },
   switchTextOn: { color: colors.surface },
@@ -510,17 +509,17 @@ const styles = StyleSheet.create({
   bottom: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 14, gap: 10 },
   fabRow: { alignItems: 'center', gap: 10 },
   hint: { color: colors.textMuted, fontFamily: fonts.bodySemi, fontSize: 12 },
-  fab: { height: 54, paddingHorizontal: 26, boxShadow: hardShadow(4) },
+  fab: { height: 54, paddingHorizontal: 26 },
   moreList: { marginTop: 12, gap: 4 },
   moreRow: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 6 },
   moreIcon: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: 0,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.surfaceRaised,
-    borderWidth: 2,
+    borderWidth: LINE,
     borderColor: colors.ink,
   },
   moreTexts: { flex: 1 },

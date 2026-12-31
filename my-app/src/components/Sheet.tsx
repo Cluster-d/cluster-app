@@ -3,7 +3,7 @@ import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, Vie
 import Animated, { FadeIn, SlideInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors, fonts, radius } from '../theme';
+import { colors, fonts, LINE } from '../theme';
 import { EASE_OUT, motion } from '../theme/motion';
 
 interface Props {
@@ -35,7 +35,12 @@ export default function Sheet({ visible, title, subtitle, onClose, children, tes
           style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) + 8 }]}
           accessibilityViewIsModal
         >
-          <View style={styles.grabber} />
+          <View style={styles.stripe} pointerEvents="none">
+            <View style={[styles.block, { flex: 3, backgroundColor: colors.red }]} />
+            <View style={[styles.block, { flex: 1 }]} />
+            <View style={[styles.block, { flex: 1.4, backgroundColor: colors.blue }]} />
+            <View style={[styles.block, { flex: 0.7, backgroundColor: colors.yellow }]} />
+          </View>
           <Text style={styles.title} accessibilityRole="header">
             {title}
           </Text>
@@ -52,26 +57,29 @@ const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: 'rgba(20, 20, 20, 0.35)' },
   sheet: {
     backgroundColor: colors.surfaceSolid,
-    borderTopLeftRadius: radius.lg + 4,
-    borderTopRightRadius: radius.lg + 4,
-    borderWidth: 2,
+    borderTopLeftRadius: 0,
+    borderTopRightRadius: 0,
+    borderWidth: LINE + 1,
     borderBottomWidth: 0,
     borderColor: colors.ink,
     paddingHorizontal: 20,
-    paddingTop: 10,
+    paddingTop: 0,
+    overflow: 'hidden',
     width: '100%',
     maxWidth: 560,
     alignSelf: 'center',
-    boxShadow: '0 -8px 30px rgba(20, 20, 20, 0.18)',
   },
-  grabber: {
-    alignSelf: 'center',
-    width: 40,
-    height: 5,
-    borderRadius: 3,
-    backgroundColor: colors.border,
-    marginBottom: 14,
+  stripe: {
+    flexDirection: 'row',
+    height: 14,
+    gap: LINE,
+    backgroundColor: colors.ink,
+    borderBottomWidth: LINE,
+    borderColor: colors.ink,
+    marginHorizontal: -20,
+    marginBottom: 16,
   },
+  block: { backgroundColor: colors.surface },
   title: { color: colors.text, fontFamily: fonts.display, fontSize: 22, letterSpacing: -0.4 },
   subtitle: { color: colors.textDim, fontFamily: fonts.body, fontSize: 14, marginTop: 4 },
 });

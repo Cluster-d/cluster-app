@@ -4,7 +4,7 @@ import { StyleSheet, TextInput, View } from 'react-native';
 import { useAutoFocus } from '../hooks/useAutoFocus';
 
 import { cleanLabel, MAX_LABEL_LENGTH } from '../model/graph';
-import { colors, fonts, radius } from '../theme';
+import { colors, fonts } from '../theme';
 import IconButton from './IconButton';
 import Sheet from './Sheet';
 
@@ -72,7 +72,7 @@ const styles = StyleSheet.create({
   body: { marginTop: 16, gap: 16 },
   input: {
     backgroundColor: colors.bg,
-    borderRadius: radius.md,
+    borderRadius: 0,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.borderStrong,
     color: colors.text,
